@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import EnglishCourse from "./EnglishCourse";
 import CodeBlock from "./CodeBlock";
 import Roadmap from "./Roadmap";
-import ThreeLesson from "./ThreeLesson";
+import ThreeLesson, { ThreeScene } from "./ThreeLesson";
 import { frameworkUpdates } from "@/src/lib/curriculum";
 import { codeLanguage, isOverviewTrack, trackLessons, tracks, type TrackId } from "@/src/lib/tracks";
 
@@ -560,6 +560,7 @@ function App({ initialTrack = "journey" }: { initialTrack?: TrackId }) {
 
                 <div className="rail-card help-card"><span className="help-mark">?</span><div><strong>Atak gaye?</strong><p>Concept ko dobara padho, phir counter ke saath experiment karo.</p></div></div>
               </aside>
+              <ThreeScene />
             </div>
           ) : activeTrack === "three" ? (
             <ThreeLesson onReactClick={() => selectTrack("react")} />

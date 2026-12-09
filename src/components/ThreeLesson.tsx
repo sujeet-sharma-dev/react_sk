@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import CodeBlock from "./CodeBlock";
 
-function ThreeScene() {
+export function ThreeScene() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const speedRef = useRef(1);
   const [speed, setSpeed] = useState(1);
