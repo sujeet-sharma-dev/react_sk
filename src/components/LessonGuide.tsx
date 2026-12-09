@@ -1,4 +1,5 @@
 import type { CurriculumLesson, CurriculumStage } from "@/src/lib/curriculum";
+import { ThreeScene } from "./ThreeLesson";
 
 type LessonGuideProps = {
   lesson: CurriculumLesson;
@@ -47,6 +48,11 @@ function LessonGuide({ lesson, stage }: LessonGuideProps) {
             </div>
           </article>
         ))}
+      </div>
+      <div className="three-example-section">
+        <h3>Three.js 3D Example</h3>
+        <p>Har lesson ke saath ek interactive 3D scene try karein — cube ko pakdo, ghumao, aur samjho.</p>
+        <ThreeScene />
       </div>
       <div className="lesson-project-preview">
         <div className="lesson-project-copy">
