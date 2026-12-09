@@ -551,8 +551,12 @@ function App({ initialTrack = "journey" }: { initialTrack?: TrackId }) {
                 )}
 
                 <div className="lesson-footer"><span className="footer-note"><span className="footer-check">✓</span> {completed ? "Lesson complete — shabash!" : "Apni speed se seekho. Koi jaldi nahi."}</span><button className={`complete-button ${completed ? "completed" : ""}`} onClick={() => setCompleted((value) => !value)} type="button">{completed ? "Complete ho gaya ✓" : "Lesson complete karo"} <span>→</span></button></div>
+                <div className="three-after-lesson">
+                  <h3>Three.js 3D Example</h3>
+                  <p>Lesson ke saath interactive 3D scene try karein — cube ko pakdo, ghumao, aur samjho.</p>
+                  <ThreeScene />
+                </div>
               </article>
-
               <aside className="right-rail">
                 <div className="rail-card today-card"><div className="rail-card-head"><span className="rail-heading">AAJ KA PLAN</span><span className="sparkle">✦</span></div><h3>Bas 15 minute.</h3><p>Ek concept samjho, ek baar khud likho. Aaj ka target itna hi hai.</p><div className="plan-tasks"><div><span className="task-check done">✓</span><span><strong>Lesson 03</strong><small>Components & props</small></span><span className="task-time">6 min</span></div><div className="current-task"><span className="task-check">2</span><span><strong>Lesson 04</strong><small>React Hook: useState</small></span><span className="task-time">8 min</span></div><div className="future-task"><span className="task-check">3</span><span><strong>Lesson 05</strong><small>useEffect ka intro</small></span><span className="task-time">—</span></div></div><div className="plan-progress"><span style={{ width: "38%" }} /></div><div className="plan-progress-label"><span>Daily progress</span><strong>1 / 3 lessons</strong></div></div>
 
@@ -560,7 +564,6 @@ function App({ initialTrack = "journey" }: { initialTrack?: TrackId }) {
 
                 <div className="rail-card help-card"><span className="help-mark">?</span><div><strong>Atak gaye?</strong><p>Concept ko dobara padho, phir counter ke saath experiment karo.</p></div></div>
               </aside>
-              <ThreeScene />
             </div>
           ) : activeTrack === "three" ? (
             <ThreeLesson onReactClick={() => selectTrack("react")} />
