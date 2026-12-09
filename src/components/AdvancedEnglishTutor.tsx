@@ -45,7 +45,7 @@ function getEnglishGuidedAnswer(
   }
 
   if (prompt.includes("conversation") || prompt.includes("shuru")) {
-    return `Let's start a simple English conversation.\n\nYou: "${englishPhrase}"\nJarvis: Great! Can you tell me more about that?\n\nYour turn: Reply to Jarvis in one or two English sentences.`;
+    return `Let's start a simple English conversation.\n\nYou: "${englishPhrase}"\nGemini: Great! Can you tell me more about that?\n\nYour turn: Reply to Gemini in one or two English sentences.`;
   }
 
   return `Today's English speaking focus: "${lesson.title}"\n\nPhrase to practice:\n"${englishPhrase}"\n\n${lesson.explain}\n\nPractice task: ${lesson.practice}`;
@@ -61,6 +61,68 @@ function englishSpeechFriendlyText(text: string) {
     .trim();
 }
 
+function ensureVoicesLoaded(): Promise<SpeechSynthesisVoice[]> {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) {
+      resolve([]);
+      return;
+    }
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      resolve(voices);
+      return;
+    }
+    const onVoicesChanged = () => {
+      window.speechSynthesis?.removeEventListener("voiceschanged", onVoicesChanged);
+      resolve(window.speechSynthesis?.getVoices() ?? []);
+    };
+    window.speechSynthesis?.addEventListener("voiceschanged", onVoicesChanged);
+    setTimeout(() => {
+      window.speechSynthesis?.removeEventListener("voiceschanged", onVoicesChanged);
+      resolve(window.speechSynthesis?.getVoices() ?? []);
+    }, 1000);
+  });
+}
+
+const femaleVoiceNames = /female|woman|zira|susan|aria|jenny|jane|samantha|karen|moira|heera|veena|aditi|priya|sonia|hazel|sara|eva|tessa|serena|victoria|joanna|ava/i;
+
+function chooseVoice(voices: SpeechSynthesisVoice[], language: string, preferFemale: boolean) {
+  const languageVoices = voices.filter((voice) => voice.lang.toLowerCase() === language.toLowerCase());
+  const candidates = languageVoices.length > 0
+    ? languageVoices
+    : voices.filter((voice) => voice.lang.toLowerCase().startsWith(language.slice(0, 2).toLowerCase()));
+  const sortedCandidates = [...candidates].sort((first, second) => Number(second.localService) - Number(first.localService));
+  const femaleVoice = sortedCandidates.find((voice) => femaleVoiceNames.test(voice.name));
+  return {
+    voice: preferFemale ? femaleVoice ?? sortedCandidates[0] ?? null : sortedCandidates[0] ?? null,
+    hasFemaleVoice: Boolean(femaleVoice),
+  };
+}
+
+async function speakWithBestVoice(text: string, language: string, preferFemale: boolean): Promise<void> {
+  if (!window.speechSynthesis) {
+    throw new Error("Speech synthesis not supported");
+  }
+  
+  const voices = await ensureVoicesLoaded();
+  const { voice } = chooseVoice(voices, language, preferFemale);
+  
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = voice?.lang ?? language;
+  utterance.rate = language.startsWith("en") ? 0.85 : 0.9;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  
+  if (voice) utterance.voice = voice;
+  
+  return new Promise((resolve, reject) => {
+    utterance.onend = () => resolve();
+    utterance.onerror = (event) => reject(new Error(event.error));
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
 export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
@@ -73,7 +135,6 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordingTimeoutRef = useRef<number | null>(null);
   const discardRecordingRef = useRef(false);
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => () => {
     if (recordingTimeoutRef.current !== null) window.clearTimeout(recordingTimeoutRef.current);
@@ -81,13 +142,6 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
     mediaRecorderRef.current?.stop();
     mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
     window.speechSynthesis?.cancel();
-  }, []);
-
-  useEffect(() => {
-    const updateVoices = () => setAvailableVoices(window.speechSynthesis?.getVoices() ?? []);
-    updateVoices();
-    window.speechSynthesis?.addEventListener("voiceschanged", updateVoices);
-    return () => window.speechSynthesis?.removeEventListener("voiceschanged", updateVoices);
   }, []);
 
   useEffect(() => {
@@ -155,7 +209,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
       setQuestion("");
       if (audio) speakText(reply);
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : "Jarvis se jawab nahi mil saka.";
+      const errorMsg = error instanceof Error ? error.message : "Gemini se jawab nahi mil saka.";
       setVoiceMessage(errorMsg);
     } finally {
       setIsLoading(false);
@@ -203,7 +257,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
         else setVoiceMessage("Koi awaaz record nahi hui. Dobara bolkar try karein.");
       };
       recorder.start();
-      setVoiceMessage("Jarvis sun raha hai. English mein bolkar Stop dabayein.");
+      setVoiceMessage("Gemini sun raha hai. English mein bolkar Stop dabayein.");
       setIsRecording(true);
       recordingTimeoutRef.current = window.setTimeout(() => {
         if (recorder.state === "recording") recorder.stop();
@@ -222,15 +276,11 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
       setVoiceMessage("Is browser mein speech playback available nahi hai. Text padh lein ya Chrome/Edge try karein.");
       return;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(englishSpeechFriendlyText(text));
-    const englishVoices = availableVoices.filter((v) => v.lang.toLowerCase().startsWith("en"));
-    const voice = englishVoices.length > 0 ? englishVoices[0] : availableVoices[0];
-    utterance.lang = voice?.lang ?? "en-IN";
-    utterance.rate = 0.8;
-    utterance.pitch = 1;
-    if (voice) utterance.voice = voice;
-    window.speechSynthesis.speak(utterance);
+    
+    speakWithBestVoice(englishSpeechFriendlyText(text), "en-IN", true)
+      .catch((error) => {
+        setVoiceMessage(`Voice playback nahi ho paya (${error.message}). Dusri voice try karo ya text padhein.`);
+      });
   }
 
   function readAnswerAloud() {
@@ -244,7 +294,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
           <header className="advanced-english-header">
             <span className="advanced-english-mark">🇬🇧</span>
             <div>
-              <h3 id="advanced-english-heading">Jarvis · English Speaking Tutor</h3>
+              <h3 id="advanced-english-heading">Gemini · English Speaking Tutor</h3>
               <span>Level {lesson.level} — {lesson.title}</span>
             </div>
             <button aria-label="Close English tutor" className="advanced-english-close" onClick={closeTutor} type="button">×</button>
@@ -269,7 +319,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
           </div>
 
           <form className="advanced-english-question-form" onSubmit={(event) => { event.preventDefault(); askWithText(); }}>
-            <label className="sr-only" htmlFor="advanced-english-question">Jarvis se sawaal poochho</label>
+            <label className="sr-only" htmlFor="advanced-english-question">Gemini se sawaal poochho</label>
             <input
               id="advanced-english-question"
               onChange={(event) => setQuestion(event.target.value)}
@@ -283,7 +333,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
             <span>{isRecording ? "●" : "◉"}</span>{isRecording ? "Bolna khatam ho to yahan dabao" : "🎙 English bolo · max 45 sec"}
           </button>
 
-          {isLoading && <p className="advanced-english-voice-message" role="status">Jarvis tumhari English sun raha hai...</p>}
+          {isLoading && <p className="advanced-english-voice-message" role="status">Gemini tumhari English sun raha hai...</p>}
           {voiceMessage && <p className="advanced-english-voice-message" role="status">{voiceMessage}</p>}
 
           {messages.length > 0 && (
@@ -292,14 +342,14 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
               <div className="advanced-english-message-list">
                 {messages.map((message, index) => (
                   <p className={`advanced-english-message ${message.role === "model" ? "advanced-english-message-ai" : "advanced-english-message-user"}`} key={`${index}-${message.role}`}>
-                    <strong>{message.role === "model" ? "Jarvis" : "You"}</strong>{message.text}
+                    <strong>{message.role === "model" ? "Gemini" : "You"}</strong>{message.text}
                   </p>
                 ))}
               </div>
             </div>
           )}
 
-          <p className="advanced-english-disclaimer">English speaking practice ke liye microphone aur internet chahiye. Jarvis ki awaaz device ke English voice par depend karti hai.</p>
+          <p className="advanced-english-disclaimer">English speaking practice ke liye microphone aur internet chahiye. Gemini ki awaaz device ke English voice par depend karti hai.</p>
         </section>
       )}
 

@@ -28,6 +28,11 @@ function getLocalFallbackAnswer(
   const isHindi = language === "Hindi";
   const t = (hi: string, en: string) => isHindi ? hi : en;
 
+  // Special handling for English speaking practice
+  if (language === "English" && (lowerMsg.includes("speak") || lowerMsg.includes("pronounce") || lowerMsg.includes("say") || lowerMsg.includes("repeat") || lowerMsg.includes("practice"))) {
+    return `Let's practice speaking English! The phrase for this lesson is: "${lessonTitle}". ${lessonExplain}. Try saying it aloud: ${lessonPractice}`;
+  }
+
   if (lowerMsg.includes("kaun") || lowerMsg.includes("role") || lowerMsg.includes("kya karta") || lowerMsg.includes("what is") || lowerMsg.includes("who")) {
     return t(`Is lesson mein "${lessonTitle}" ka main concept hai. ${lessonExplain}`, `In this lesson, the main concept is "${lessonTitle}". ${lessonExplain}`);
   }
@@ -43,7 +48,7 @@ function getLocalFallbackAnswer(
   if (lowerMsg.includes("code") || lowerMsg.includes("samjha") || lowerMsg.includes("explain")) {
     return t(`Code samajhne ka tareeka: pehle "${lessonTitle}" ka problem dekhein, phir variables aur functions follow karein. Core: ${lessonExplain}`, `How to understand code: first see what "${lessonTitle}" solves, then follow variables/functions. Core: ${lessonExplain}`);
   }
-  return t(`Main Jarvis hoon, aapka AI mentor. Lesson "${lessonTitle}" mein help kar sakta hoon. Concept: ${lessonExplain}. Practice: ${lessonPractice}. Koi specific sawal poochein!`, `I'm Jarvis, your AI mentor. I can help with "${lessonTitle}". Concept: ${lessonExplain}. Practice: ${lessonPractice}. Ask a specific question!`);
+  return t(`Main Gemini hoon, aapka AI mentor. Lesson "${lessonTitle}" mein help kar sakta hoon. Concept: ${lessonExplain}. Practice: ${lessonPractice}. Koi specific sawal poochein!`, `I'm Gemini, your AI mentor. I can help with "${lessonTitle}". Concept: ${lessonExplain}. Practice: ${lessonPractice}. Ask a specific question!`);
 }
 
 export async function POST(request: Request) {
@@ -116,15 +121,23 @@ export async function POST(request: Request) {
           "Content-Type": "application/json",
           "x-goog-api-key": apiKey,
         },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{
-              text: `You are Jarvis, a friendly spoken-English tutor. The learner is studying "${lesson.title}" in "${stage.name}". Reply primarily in simple English, encourage the learner to speak English, and gently correct at most one important mistake. The learner's selected support language is ${language}; use it only if they are stuck or explicitly ask for it. If audio is provided, understand what the learner said and respond naturally as in a real conversation. Use the lesson context (${lesson.explain}) and this optional teaching hint (${hint}) when they help. Never claim to hear audio if none was provided.`,
-            }],
-          },
-          contents,
-          generationConfig: { maxOutputTokens: 300, temperature: 0.7 },
-        }),
+         body: JSON.stringify({
+           system_instruction: {
+              parts: [{
+                text: `You are Gemini, a friendly spoken-English tutor. The learner is studying "${lesson.title}" in "${stage.name}". 
+IMPORTANT: The learner's selected support language is ${language}. 
+- If the learner speaks/sends audio in English, respond in simple English and help them practice speaking.
+- If the learner uses Hindi/Hinglish, you can use Hindi to explain but encourage English speaking.
+- Reply primarily in simple English, encourage the learner to speak English, and gently correct at most one important mistake.
+- If audio is provided, understand what the learner said and respond naturally as in a real conversation.
+- Use the lesson context (${lesson.explain}) and this optional teaching hint (${hint}) when they help.
+- Never claim to hear audio if none was provided.
+- Keep responses conversational and encouraging.`,
+              }],
+           },
+           contents,
+           generationConfig: { maxOutputTokens: 300, temperature: 0.7 },
+         }),
         signal: AbortSignal.timeout(30_000),
       },
     );

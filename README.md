@@ -1,12 +1,12 @@
 # CodeSathi
 
-CodeSathi is a Next.js and TypeScript learning app with course-specific URLs, interactive lesson previews, and a Gemini-powered Jarvis English tutor.
+CodeSathi is a Next.js and TypeScript learning app with course-specific URLs, interactive lesson previews, and a Gemini-powered English tutor.
 
 ## Run locally
 
 1. Install Node.js 24 or newer and run `npm ci`.
 2. Copy `.env.example` to `.env`.
-3. Add a Google Gemini API key to `GEMINI_API_KEY` to enable Jarvis.
+3. Add a Google Gemini API key to `GEMINI_API_KEY` to enable Gemini tutor.
 4. Start the app with `npm run dev`. For OTP login, start the auth service in another terminal with `npm run dev:auth`.
 
 Open `http://localhost:3000`. Selecting a course opens its `/courses/<course>` route. The tutor needs a Gemini API key; microphone access requires permission and a secure context (HTTPS or localhost).

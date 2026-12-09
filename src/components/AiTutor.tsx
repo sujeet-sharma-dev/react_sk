@@ -136,6 +136,30 @@ function speechFriendlyText(text: string) {
     .trim();
 }
 
+function ensureVoicesLoaded(): Promise<SpeechSynthesisVoice[]> {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) {
+      resolve([]);
+      return;
+    }
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      resolve(voices);
+      return;
+    }
+    const onVoicesChanged = () => {
+      window.speechSynthesis?.removeEventListener("voiceschanged", onVoicesChanged);
+      resolve(window.speechSynthesis?.getVoices() ?? []);
+    };
+    window.speechSynthesis?.addEventListener("voiceschanged", onVoicesChanged);
+    // Fallback timeout
+    setTimeout(() => {
+      window.speechSynthesis?.removeEventListener("voiceschanged", onVoicesChanged);
+      resolve(window.speechSynthesis?.getVoices() ?? []);
+    }, 1000);
+  });
+}
+
 const femaleVoiceNames = /female|woman|zira|susan|aria|jenny|jane|samantha|karen|moira|heera|veena|aditi|priya|sonia|hazel|sara|eva|tessa|serena|victoria|joanna|ava/i;
 
 function chooseVoice(voices: SpeechSynthesisVoice[], language: string, preferFemale: boolean) {
@@ -151,22 +175,41 @@ function chooseVoice(voices: SpeechSynthesisVoice[], language: string, preferFem
   };
 }
 
+async function speakWithBestVoice(text: string, language: string, preferFemale: boolean): Promise<void> {
+  if (!window.speechSynthesis) {
+    throw new Error("Speech synthesis not supported");
+  }
+  
+  const voices = await ensureVoicesLoaded();
+  const { voice } = chooseVoice(voices, language, preferFemale);
+  
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = voice?.lang ?? language;
+  utterance.rate = language.startsWith("en") ? 0.85 : 0.9;
+  utterance.pitch = 1;
+  utterance.volume = 1;
+  
+  if (voice) utterance.voice = voice;
+  
+  return new Promise((resolve, reject) => {
+    utterance.onstart = () => {};
+    utterance.onend = () => resolve();
+    utterance.onerror = (event) => reject(new Error(event.error));
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utterance);
+  });
+}
+
 export function SpeakEnglishButton({ text }: { text: string }) {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>([]);
   const [speaking, setSpeaking] = useState(false);
   const [message, setMessage] = useState("");
+  const [voicesReady, setVoicesReady] = useState(false);
 
   useEffect(() => {
-    const updateVoices = () => setVoices(window.speechSynthesis?.getVoices() ?? []);
-    updateVoices();
-    window.speechSynthesis?.addEventListener("voiceschanged", updateVoices);
-    return () => {
-      window.speechSynthesis?.cancel();
-      window.speechSynthesis?.removeEventListener("voiceschanged", updateVoices);
-    };
+    ensureVoicesLoaded().then(() => setVoicesReady(true));
   }, []);
 
-  function speakPhrase() {
+  async function speakPhrase() {
     if (!window.speechSynthesis) {
       setMessage("Speech playback is not available in this browser.");
       return;
@@ -178,33 +221,24 @@ export function SpeakEnglishButton({ text }: { text: string }) {
       return;
     }
 
-    const { voice, hasFemaleVoice } = chooseVoice(voices, "en-IN", true);
-    const utterance = new SpeechSynthesisUtterance(text.replace(/\n+/g, ". "));
-    utterance.lang = voice?.lang ?? "en-IN";
-    utterance.rate = 0.78;
-    utterance.pitch = 1;
-    if (voice) utterance.voice = voice;
-    utterance.onstart = () => {
+    try {
       setSpeaking(true);
-      setMessage(!voice
-        ? "English voice installed nahi; browser default voice use hogi."
-        : hasFemaleVoice ? "" : "Female English voice nahi mili; available English voice use ho rahi hai.");
-    };
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => {
-      setSpeaking(false);
+      setMessage("");
+      await speakWithBestVoice(text.replace(/\n+/g, ". "), "en-IN", true);
+    } catch (error) {
       setMessage("Voice playback failed. Check that an English system voice is installed.");
-    };
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utterance);
+    } finally {
+      setSpeaking(false);
+    }
   }
 
   return (
     <div className="english-speak-control">
-      <button aria-label={speaking ? "Stop English pronunciation" : "Listen to English pronunciation"} onClick={speakPhrase} type="button">
+      <button aria-label={speaking ? "Stop English pronunciation" : "Listen to English pronunciation"} onClick={speakPhrase} type="button" disabled={!voicesReady}>
         {speaking ? "■ Roko" : "🔊 Suno aur repeat karo"}
       </button>
       {message && <small role="status">{message}</small>}
+      {!voicesReady && <small role="status">Loading voices...</small>}
     </div>
   );
 }
@@ -226,7 +260,6 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
   const mediaStreamRef = useRef<MediaStream | null>(null);
   const recordingTimeoutRef = useRef<number | null>(null);
   const discardRecordingRef = useRef(false);
-  const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => () => {
     if (recordingTimeoutRef.current !== null) window.clearTimeout(recordingTimeoutRef.current);
@@ -234,13 +267,6 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
     mediaRecorderRef.current?.stop();
     mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
     window.speechSynthesis?.cancel();
-  }, []);
-
-  useEffect(() => {
-    const updateVoices = () => setAvailableVoices(window.speechSynthesis?.getVoices() ?? []);
-    updateVoices();
-    window.speechSynthesis?.addEventListener("voiceschanged", updateVoices);
-    return () => window.speechSynthesis?.removeEventListener("voiceschanged", updateVoices);
   }, []);
 
   useEffect(() => {
@@ -310,7 +336,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
       setQuestion("");
       if (audio) speakText(reply);
     } catch (error) {
-      const errorMsg = error instanceof Error ? error.message : "Jarvis se jawab nahi mil saka.";
+      const errorMsg = error instanceof Error ? error.message : "Gemini se jawab nahi mil saka.";
       // Guide user if Gemini API key is missing
       if (errorMsg.includes("503") || errorMsg.includes("GEMINI_API_KEY")) {
         setVoiceMessage(
@@ -365,7 +391,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
         else setVoiceMessage("Koi awaaz record nahi hui. Dobara bolkar try karein.");
       };
       recorder.start();
-      setVoiceMessage(`Jarvis sun raha hai. ${voiceLanguage === "en-IN" ? "English" : "Hindi"} mein bolkar Stop dabayein.`);
+      setVoiceMessage(`Gemini sun raha hai. ${voiceLanguage === "en-IN" ? "English" : "Hindi"} mein bolkar Stop dabayein.`);
       setIsRecording(true);
       recordingTimeoutRef.current = window.setTimeout(() => {
         if (recorder.state === "recording") recorder.stop();
@@ -386,27 +412,18 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
       );
       return;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(speechFriendlyText(text));
-    const { voice, hasFemaleVoice } = chooseVoice(availableVoices, voiceLanguage, voicePreference === "female");
-    utterance.lang = voice?.lang ?? voiceLanguage;
-    utterance.rate = 0.88;
-    utterance.pitch = 1;
-    if (voice) utterance.voice = voice;
-    utterance.onstart = () => {
-      setIsSpeaking(true);
-      setVoiceMessage(!voice
-        ? "Is language ki voice nahi mili; browser default voice use hogi."
-        : voicePreference === "female" && !hasFemaleVoice
-          ? `Female ${voiceLanguage === "en-IN" ? "English" : "Hindi"} voice install nahi hai; available system voice use ho rahi hai.`
-          : "");
-    };
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = (event) => {
-      setIsSpeaking(false);
-      setVoiceMessage(`Voice playback nahi ho paya (${event.error}). Dusri voice try karo ya text padhein.`);
-    };
-    window.speechSynthesis.speak(utterance);
+    
+    speakWithBestVoice(speechFriendlyText(text), voiceLanguage, voicePreference === "female")
+      .then(() => {
+        setIsSpeaking(false);
+      })
+      .catch((error) => {
+        setIsSpeaking(false);
+        setVoiceMessage(`Voice playback nahi ho paya (${error.message}). Dusri voice try karo ya text padhein.`);
+      });
+    
+    // Set speaking state immediately for UI feedback
+    setIsSpeaking(true);
   }
 
   function readAnswerAloud() {
@@ -419,22 +436,22 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
   }
 
   return (
-    <div className={`jarvis-widget ${isOpen ? "is-open" : ""}`}>
+    <div className={`gemini-widget ${isOpen ? "is-open" : ""}`}>
       {isOpen && (
         <section className="ai-tutor rounded-xl shadow-2xl" aria-labelledby="ai-tutor-heading">
           <header className="ai-tutor-header">
             <span className="ai-tutor-mark">✦</span>
-            <div><h3 id="ai-tutor-heading">Jarvis · AI Mentor</h3><span>Abhi seekh rahe ho: Level {lesson.level} — {lesson.title}</span></div>
-            <button aria-label="Close Jarvis" className="jarvis-close" onClick={closeTutor} type="button">×</button>
+            <div><h3 id="ai-tutor-heading">Gemini · AI Mentor</h3><span>Abhi seekh rahe ho: Level {lesson.level} — {lesson.title}</span></div>
+            <button aria-label="Close Gemini" className="gemini-close" onClick={closeTutor} type="button">×</button>
           </header>
-          <p className="jarvis-intro">Jarvis se English mein baat karo. Woh jawab dega, tumhari baat samjhega aur ek chhota correction dega.</p>
+          <p className="gemini-intro">Gemini se English mein baat karo. Woh jawab dega, tumhari baat samjhega aur ek chhota correction dega.</p>
           <div className="tutor-quick-questions">
             {quickQuestions.map((prompt) => (
               <button disabled={isLoading} key={prompt} onClick={() => askWithText(prompt)} type="button">{prompt}</button>
             ))}
           </div>
-          <div className="jarvis-voice-settings">
-            <label>Jarvis voice
+          <div className="gemini-voice-settings">
+            <label>Gemini voice
               <select onChange={(event) => setVoicePreference(event.target.value === "system" ? "system" : "female")} value={voicePreference}>
                 <option value="female">Female</option>
                 <option value="system">System default</option>
@@ -461,7 +478,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
           <button aria-pressed={isRecording} className={`voice-question ${isRecording ? "listening" : ""}`} disabled={isLoading} onClick={listenToQuestion} type="button">
             <span>{isRecording ? "●" : "◉"}</span>{isRecording ? "Bolna khatam ho to yahan dabao" : "🎙 English mein bolo · max 45 sec"}
           </button>
-          {isLoading && <p className="voice-message" role="status">Jarvis tumhari baat sun kar jawab bana raha hai...</p>}
+          {isLoading &&               <p className="voice-message" role="status">Gemini tumhari baat sun kar jawab bana raha hai...</p>}
           {voiceMessage && <p className="voice-message" role="status">{voiceMessage}</p>}
           {messages.length > 0 && (
             <div className="tutor-answer" role="status">
@@ -469,26 +486,26 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
               <div className="tutor-message-list">
                 {messages.map((message, index) => (
                   <p className={`tutor-message ${message.role === "model" ? "tutor-message-ai" : "tutor-message-user"}`} key={`${index}-${message.role}`}>
-                    <strong>{message.role === "model" ? "Jarvis" : "You"}</strong>{message.text}
+                    <strong>{message.role === "model" ? "Gemini" : "You"}</strong>{message.text}
                   </p>
                 ))}
               </div>
             </div>
           )}
-          <p className="tutor-disclaimer">Voice chat ke liye microphone permission aur internet chahiye. Jarvis ki awaaz device ke English voice par depend karti hai.</p>
+          <p className="tutor-disclaimer">Voice chat ke liye microphone permission aur internet chahiye. Gemini ki awaaz device ke English voice par depend karti hai.</p>
         </section>
       )}
       <button
         aria-expanded={isOpen}
-        aria-label={isOpen ? "Close Jarvis AI mentor" : "Open Jarvis AI mentor"}
-        className="jarvis-launcher flex items-center gap-2 rounded-full shadow-lg transition-transform hover:scale-105"
+        aria-label={isOpen ? "Close Gemini AI mentor" : "Open Gemini AI mentor"}
+        className="gemini-launcher flex items-center gap-2 rounded-full shadow-lg transition-transform hover:scale-105"
         onClick={() => {
           if (isOpen) closeTutor();
           else setIsOpen(true);
         }}
         type="button"
       >
-        <span>✦</span><strong>{isOpen ? "Band karo" : "Jarvis se poochho"}</strong>
+        <span>✦</span><strong>{isOpen ? "Band karo" : "Gemini se poochho"}</strong>
       </button>
     </div>
   );

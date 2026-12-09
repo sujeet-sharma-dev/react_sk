@@ -78,7 +78,7 @@ function EnglishCourse() {
             <LessonGuide lesson={{ ...selectedLesson, example: getEnglishSpeakingPhrase(selectedLesson) }} stage={selectedStage} />
             <div className="english-say-card"><div className="english-say-header"><span>SAY THIS LESSON'S PHRASE</span><SpeakEnglishButton text={getEnglishSpeakingPhrase(selectedLesson)} /></div><p>{getEnglishSpeakingPhrase(selectedLesson)}</p></div>
             <div className="modal-task"><span>AAJ KI PRACTICE</span><p>{selectedLesson.practice}</p></div>
-            <p className="english-voice-hint">Pronunciation ya sentence ko aur simple samajhne ke liye Jarvis se poochho.</p>
+            <p className="english-voice-hint">Pronunciation ya sentence ko aur simple samajhne ke liye Gemini se poochho.</p>
             <footer className="lesson-modal-footer">
               <button className="modal-nav-button" disabled={selectedLesson.level === 0} onClick={() => moveLevel(-1)} type="button">← Pichhla</button>
               <button
