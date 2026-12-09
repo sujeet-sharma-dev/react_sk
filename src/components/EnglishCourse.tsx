@@ -1,5 +1,6 @@
 import { useState } from "react";
-import AiTutor, { SpeakEnglishButton } from "./AiTutor";
+import { SpeakEnglishButton } from "./AiTutor";
+import AdvancedEnglishTutor from "./AdvancedEnglishTutor";
 import { englishLessons, englishStages, getEnglishSpeakingPhrase } from "@/src/lib/englishCurriculum";
 import LessonGuide from "./LessonGuide";
 
@@ -92,7 +93,7 @@ function EnglishCourse() {
           </section>
         </div>
       )}
-      <AiTutor lesson={tutorLesson} stage={tutorStage} />
+      <AdvancedEnglishTutor lesson={tutorLesson} stage={tutorStage} />
     </section>
   );
 }
