@@ -310,7 +310,15 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
       setQuestion("");
       if (audio) speakText(reply);
     } catch (error) {
-      setVoiceMessage(error instanceof Error ? error.message : "Jarvis se jawab nahi mil saka.");
+      const errorMsg = error instanceof Error ? error.message : "Jarvis se jawab nahi mil saka.";
+      // Guide user if Gemini API key is missing
+      if (errorMsg.includes("503") || errorMsg.includes("GEMINI_API_KEY")) {
+        setVoiceMessage(
+          "Gemini API key configure nahi hai. .env.local mein GEMINI_API_KEY set karke app restart karein."
+        );
+      } else {
+        setVoiceMessage(errorMsg);
+      }
     } finally {
       setIsLoading(false);
     }
@@ -373,7 +381,9 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
 
   function speakText(text: string) {
     if (!window.speechSynthesis) {
-      setVoiceMessage("Is browser mein speech playback available nahi hai.");
+      setVoiceMessage(
+        "Is browser mein speech playback available nahi hai. Text mein jawab padh lein ya Chrome/Edge browser try karein."
+      );
       return;
     }
     window.speechSynthesis.cancel();
@@ -394,7 +404,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
     utterance.onend = () => setIsSpeaking(false);
     utterance.onerror = (event) => {
       setIsSpeaking(false);
-      setVoiceMessage(`Voice playback nahi ho paya (${event.error}). Dusri voice try karo.`);
+      setVoiceMessage(`Voice playback nahi ho paya (${event.error}). Dusri voice try karo ya text padhein.`);
     };
     window.speechSynthesis.speak(utterance);
   }
