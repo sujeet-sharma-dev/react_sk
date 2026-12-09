@@ -4,6 +4,10 @@ type EnglishStageDraft = Omit<CurriculumStage, "lessons"> & {
   lessons: LessonDraft[];
 };
 
+export function getEnglishSpeakingPhrase(lesson: Pick<LessonDraft, "title" | "example">) {
+  return lesson.example ?? `Today, I am practicing ${lesson.title.toLowerCase()}.`;
+}
+
 const stages: EnglishStageDraft[] = [
   {
     name: "Bilkul shuruaat",

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import AiTutor from "./AiTutor";
 import CodeBlock from "./CodeBlock";
-import { curriculumLessons, curriculumStages, type CurriculumLesson } from "./curriculum";
+import LessonGuide from "./LessonGuide";
+import { curriculumLessons, curriculumStages, type CurriculumLesson } from "@/src/lib/curriculum";
 
 const totalLevels = curriculumLessons.length;
 const maxLevel = totalLevels - 1;
@@ -173,6 +174,7 @@ function Roadmap() {
             </header>
             <h2 id="selected-lesson-title">{selectedLesson.title}</h2>
             <p className="modal-explanation">{selectedLesson.explain}</p>
+            <LessonGuide lesson={selectedLesson} stage={selectedStage} />
             <div className="modal-task"><span>AAJ KI PRACTICE</span><p>{selectedLesson.practice}</p></div>
             {selectedLesson.level === 34 && (
               <div className="modal-counter">

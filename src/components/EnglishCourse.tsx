@@ -1,6 +1,7 @@
 import { useState } from "react";
 import AiTutor, { SpeakEnglishButton } from "./AiTutor";
-import { englishLessons, englishStages } from "./englishCurriculum";
+import { englishLessons, englishStages, getEnglishSpeakingPhrase } from "@/src/lib/englishCurriculum";
+import LessonGuide from "./LessonGuide";
 
 function EnglishCourse() {
   const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
@@ -73,7 +74,8 @@ function EnglishCourse() {
             </header>
             <h2 id="english-lesson-title">{selectedLesson.title}</h2>
             <p className="modal-explanation">{selectedLesson.explain}</p>
-            <div className="english-say-card"><div className="english-say-header"><span>AAZ ZOR SE BOLO</span><SpeakEnglishButton text={selectedStage.code} /></div><p>{selectedStage.code}</p></div>
+            <LessonGuide lesson={{ ...selectedLesson, example: getEnglishSpeakingPhrase(selectedLesson) }} stage={selectedStage} />
+            <div className="english-say-card"><div className="english-say-header"><span>SAY THIS LESSON'S PHRASE</span><SpeakEnglishButton text={getEnglishSpeakingPhrase(selectedLesson)} /></div><p>{getEnglishSpeakingPhrase(selectedLesson)}</p></div>
             <div className="modal-task"><span>AAJ KI PRACTICE</span><p>{selectedLesson.practice}</p></div>
             <p className="english-voice-hint">Pronunciation ya sentence ko aur simple samajhne ke liye Jarvis se poochho.</p>
             <footer className="lesson-modal-footer">

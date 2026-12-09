@@ -41,7 +41,7 @@ if (!msg91Config) {
 }
 
 const appOrigin = new URL(
-  process.env.APP_ORIGIN?.trim() || "http://127.0.0.1:5173",
+  process.env.APP_ORIGIN?.trim() || "http://localhost:3000",
 ).origin;
 const authStore = new SQLiteAuthStore(databasePath);
 const app = express();
@@ -269,6 +269,6 @@ app.post("/api/auth/logout", (req, res) => {
   }
 });
 
-app.listen(port, "127.0.0.1", () => {
+app.listen(port, "0.0.0.0", () => {
   console.log(`CodeSathi auth API listening on http://127.0.0.1:${port}`);
 });

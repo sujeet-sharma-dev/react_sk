@@ -1,0 +1,34 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_AUTH_ENABLED: ${NEXT_PUBLIC_AUTH_ENABLED:-true}
+    ports:
+      - "3000:3000"
+    environment:
+      AUTH_API_URL: http://auth:3001
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+    depends_on:
+      - auth
+    restart: unless-stopped
+
+  auth:
+    build:
+      context: .
+      dockerfile: Dockerfile.auth
+    environment:
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      AUTH_OWNER_PHONE: ${AUTH_OWNER_PHONE:-}
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-}
+      MSG91_TEMPLATE_ID: ${MSG91_TEMPLATE_ID:-}
+      PROFILE_NAME: ${PROFILE_NAME:-Learner}
+      PORT: 3001
+      SQLITE_DB_PATH: /app/data/codesathi.sqlite
+    volumes:
+      - auth_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  auth_data:

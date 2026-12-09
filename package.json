@@ -1,5 +1,5 @@
 {
-  "name": "vite",
+  "name": "codesathi",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -7,31 +7,32 @@
     "node": ">=22.13.0"
   },
   "scripts": {
-    "dev": "vite",
+    "dev": "next dev",
     "dev:auth": "tsx watch server/auth.ts",
     "auth:typecheck": "tsc --project tsconfig.server.json",
     "test:auth": "node --import tsx --test server/auth-store.test.ts",
-    "build": "npm run auth:typecheck && tsc && vite build",
-    "preview": "vite preview"
+    "build": "npm run auth:typecheck && next build",
+    "start": "node scripts/start-standalone.mjs",
+    "start:auth": "tsx server/auth.ts",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
+    "@tailwindcss/postcss": "^4.3.5",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.187.0",
-    "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "typescript": "^5.9.3"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "helmet": "^9.0.0",
+    "next": "^16.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

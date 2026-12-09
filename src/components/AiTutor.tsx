@@ -1,35 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import type { CurriculumLesson, CurriculumStage } from "./curriculum";
+import type { CurriculumLesson, CurriculumStage } from "@/src/lib/curriculum";
+import { getEnglishSpeakingPhrase } from "@/src/lib/englishCurriculum";
 
 type AiTutorProps = {
   lesson: CurriculumLesson;
   stage: CurriculumStage;
 };
 
-type SpeechResultEvent = Event & {
-  resultIndex: number;
-  results: ArrayLike<ArrayLike<{ transcript: string }>>;
-};
-
-type SpeechErrorEvent = Event & {
-  error: string;
-};
-
-type SpeechRecognitionInstance = {
-  lang: string;
-  interimResults: boolean;
-  onresult: ((event: SpeechResultEvent) => void) | null;
-  onerror: ((event: SpeechErrorEvent) => void) | null;
-  onend: (() => void) | null;
-  start: () => void;
-  stop: () => void;
-};
-
-type SpeechRecognitionConstructor = new () => SpeechRecognitionInstance;
-type SpeechWindow = Window & {
-  SpeechRecognition?: SpeechRecognitionConstructor;
-  webkitSpeechRecognition?: SpeechRecognitionConstructor;
-};
+type TutorMessage = { role: "user" | "model"; text: string };
 
 const quickQuestions = [
   "Asaan shabdon mein samjhao",
@@ -44,6 +22,7 @@ function getGuidedAnswer(question: string, lesson: CurriculumLesson, stage: Curr
   const isReact = stage.name.toLowerCase().includes("react");
   const isThree = stage.name.toLowerCase().includes("three.js");
   const isEnglish = stage.name.toLowerCase().includes("english");
+  const englishPhrase = getEnglishSpeakingPhrase(lesson);
 
   if (prompt.includes("kaun") || prompt.includes("part") || prompt.includes("role") || prompt.includes("kya karta")) {
     if (lesson.level === 34 && isReact) {
@@ -90,7 +69,7 @@ function getGuidedAnswer(question: string, lesson: CurriculumLesson, stage: Curr
       return "Flow: 1) Scene banao. 2) Camera set karo. 3) Geometry aur Material se Mesh banao. 4) Mesh ko Scene mein add karo. 5) Renderer scene ko canvas par draw kare; animation ho toh har frame render karo.";
     }
     if (isEnglish) {
-      return `Use this four-step speaking practice:\n1. Read this phrase slowly: "${stage.code.split("\n")[0]}".\n2. Listen to the model voice.\n3. Repeat it in short chunks, then say the full sentence.\n4. Record yourself and notice one sound to improve.`;
+      return `Use this four-step speaking practice:\n1. Read this phrase slowly: "${englishPhrase}".\n2. Listen to the model voice.\n3. Repeat it in short chunks, then say the full sentence.\n4. Record yourself and notice one sound to improve.`;
     }
     return `Pehle ${lesson.title} ka example dekho, phir uske inputs aur output identify karo. Uske baad neeche diya task khud likho; browser/terminal mein result check karke ek value badal kar dobara test karo.`;
   }
@@ -103,7 +82,7 @@ function getGuidedAnswer(question: string, lesson: CurriculumLesson, stage: Curr
       return "Theatre ka example lo: Scene stage hai, Camera audience ki nazar, Renderer projector, aur Mesh stage par rakha prop/cube hai.";
     }
     if (isEnglish) {
-      return `Say this aloud: "${stage.code.split("\n")[0]}"\nStart slowly. Pause between the phrases. Then repeat at a natural speed.`;
+      return `Say this aloud: "${englishPhrase}"\nStart slowly. Pause between the phrases. Then repeat at a natural speed.`;
     }
     return `Simple example: ${lesson.explain} Ise apne project mein ek chhote feature ke roop mein socho.`;
   }
@@ -123,13 +102,13 @@ function getGuidedAnswer(question: string, lesson: CurriculumLesson, stage: Curr
 
   if (prompt.includes("code") || prompt.includes("samjha")) {
     if (isEnglish) {
-      return `Today's phrase is: "${stage.code.split("\n")[0]}"\nRead it slowly once. Then say it again at a natural speed. Focus on the main verb: ${lesson.title}.`;
+      return `Today's phrase is: "${englishPhrase}"\nRead it slowly once. Then say it again at a natural speed. Focus on the main verb: ${lesson.title}.`;
     }
     return `Code ko is order mein padho: pehle "${lesson.title}" kis problem ko solve karta hai samjho; phir variables/functions ko upar se neeche follow karo. Core idea: ${lesson.explain}`;
   }
 
   if (isEnglish) {
-    return `Today's topic is ${lesson.title}. Read the example slowly, repeat it in short chunks, and then say the whole sentence aloud: "${stage.code.split("\n")[0]}"`;
+    return `Today's topic is ${lesson.title}. Read the example slowly, repeat it in short chunks, and then say the whole sentence aloud: "${englishPhrase}"`;
   }
 
   return `Main abhi isi lesson ka guided tutor hoon. "${lesson.title}" ka seedha matlab: ${lesson.explain}\n\nAaj ki practice: ${lesson.practice}`;
@@ -234,18 +213,26 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<string | null>(null);
   const [isOpen, setIsOpen] = useState(false);
-  const [isListening, setIsListening] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [messages, setMessages] = useState<TutorMessage[]>([]);
   const [voiceLanguage, setVoiceLanguage] = useState<"en-IN" | "hi-IN">(
     stage.name.toLowerCase().includes("english") ? "en-IN" : "hi-IN",
   );
   const [voicePreference, setVoicePreference] = useState<"female" | "system">("female");
   const [voiceMessage, setVoiceMessage] = useState("");
-  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const recordingTimeoutRef = useRef<number | null>(null);
+  const discardRecordingRef = useRef(false);
   const [availableVoices, setAvailableVoices] = useState<SpeechSynthesisVoice[]>([]);
 
   useEffect(() => () => {
-    recognitionRef.current?.stop();
+    if (recordingTimeoutRef.current !== null) window.clearTimeout(recordingTimeoutRef.current);
+    discardRecordingRef.current = true;
+    mediaRecorderRef.current?.stop();
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
     window.speechSynthesis?.cancel();
   }, []);
 
@@ -259,71 +246,138 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
   useEffect(() => {
     setQuestion("");
     setAnswer(null);
+    setMessages([]);
     setVoiceMessage("");
     setVoiceLanguage(stage.name.toLowerCase().includes("english") ? "en-IN" : "hi-IN");
   }, [lesson.level, stage.name]);
 
   function closeTutor() {
     setIsOpen(false);
-    setIsListening(false);
+    setIsRecording(false);
+    if (recordingTimeoutRef.current !== null) window.clearTimeout(recordingTimeoutRef.current);
+    recordingTimeoutRef.current = null;
+    discardRecordingRef.current = true;
+    mediaRecorderRef.current?.stop();
+    mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
     setIsSpeaking(false);
-    recognitionRef.current?.stop();
     window.speechSynthesis?.cancel();
   }
 
-  function askTutor(value = question) {
+  function toBase64(bytes: Uint8Array) {
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return window.btoa(binary);
+  }
+
+  async function askTutor(value = question, audio?: Blob) {
     const trimmed = value.trim();
-    if (!trimmed) return;
-    setQuestion(trimmed);
-    setAnswer(getGuidedAnswer(trimmed, lesson, stage));
+    if (!trimmed && !audio) return;
+    if (trimmed) setQuestion(trimmed);
+    setVoiceMessage("");
+    setIsLoading(true);
+    try {
+      const audioData = audio ? toBase64(new Uint8Array(await audio.arrayBuffer())) : undefined;
+      const response = await fetch("/api/tutor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lesson: { title: lesson.title, explain: lesson.explain, practice: lesson.practice },
+          stage: { name: stage.name, summary: stage.summary },
+          history: messages,
+          message: trimmed,
+          hint: trimmed ? getGuidedAnswer(trimmed, lesson, stage) : "",
+          audio: audioData && audio ? { data: audioData, mimeType: audio.type || "audio/webm" } : undefined,
+          language: voiceLanguage,
+        }),
+        signal: AbortSignal.timeout(35_000),
+      });
+      const payload: unknown = await response.json();
+      if (typeof payload !== "object" || payload === null || !("answer" in payload)
+        || typeof payload.answer !== "string") {
+        const message = typeof payload === "object" && payload !== null && "error" in payload
+          && typeof payload.error === "string" ? payload.error : "Tutor response invalid hai.";
+        throw new Error(message);
+      }
+      if (!response.ok) throw new Error(payload.answer);
+      const learnerMessage = trimmed || "Please listen to my spoken English and help me practise.";
+      const reply = payload.answer;
+      setMessages((previous) => [
+        ...previous,
+        { role: "user", text: learnerMessage },
+        { role: "model", text: reply },
+      ]);
+      setAnswer(reply);
+      setQuestion("");
+      if (audio) speakText(reply);
+    } catch (error) {
+      setVoiceMessage(error instanceof Error ? error.message : "Jarvis se jawab nahi mil saka.");
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  function askWithText(value = question) {
+    void askTutor(value);
   }
 
   function listenToQuestion() {
-    if (isListening) {
-      recognitionRef.current?.stop();
-      setIsListening(false);
+    if (isRecording) {
+      mediaRecorderRef.current?.stop();
+      setIsRecording(false);
       return;
     }
 
-    const speechWindow = window as SpeechWindow;
-    const SpeechRecognition = speechWindow.SpeechRecognition ?? speechWindow.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-      setVoiceMessage("Is browser mein voice input available nahi hai — type karke poochho.");
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setVoiceMessage("Is browser mein microphone recording available nahi hai. Mobile browser update karke ya text se try karein.");
       return;
     }
 
-    const recognition = new SpeechRecognition();
-    recognitionRef.current = recognition;
-    recognition.lang = voiceLanguage;
-    recognition.interimResults = false;
-    recognition.onresult = (event) => {
-      const transcript = event.results[event.resultIndex]?.[0]?.transcript ?? "";
-      setVoiceMessage("");
-      askTutor(transcript);
-    };
-    recognition.onerror = (event) => {
-      setVoiceMessage(`Mic access nahi mila (${event.error}). Type karke sawaal poochho.`);
-      setIsListening(false);
-    };
-    recognition.onend = () => setIsListening(false);
-
-    try {
-      setVoiceMessage("");
-      setIsListening(true);
-      recognition.start();
-    } catch (error) {
-      setIsListening(false);
-      setVoiceMessage(error instanceof Error ? error.message : "Voice input start nahi ho paya.");
-    }
+    void navigator.mediaDevices.getUserMedia({ audio: true }).then((stream) => {
+      mediaStreamRef.current = stream;
+      const recorder = new MediaRecorder(stream);
+      const chunks: Blob[] = [];
+      discardRecordingRef.current = false;
+      mediaRecorderRef.current = recorder;
+      recorder.ondataavailable = (event) => {
+        if (event.data.size > 0) chunks.push(event.data);
+      };
+      recorder.onerror = () => {
+        setVoiceMessage("Microphone recording mein problem aayi. Dobara try karein.");
+        setIsRecording(false);
+      };
+      recorder.onstop = () => {
+        stream.getTracks().forEach((track) => track.stop());
+        mediaStreamRef.current = null;
+        if (recordingTimeoutRef.current !== null) window.clearTimeout(recordingTimeoutRef.current);
+        recordingTimeoutRef.current = null;
+        setIsRecording(false);
+        if (discardRecordingRef.current) return;
+        const recording = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+        if (recording.size > 0) void askTutor("", recording);
+        else setVoiceMessage("Koi awaaz record nahi hui. Dobara bolkar try karein.");
+      };
+      recorder.start();
+      setVoiceMessage(`Jarvis sun raha hai. ${voiceLanguage === "en-IN" ? "English" : "Hindi"} mein bolkar Stop dabayein.`);
+      setIsRecording(true);
+      recordingTimeoutRef.current = window.setTimeout(() => {
+        if (recorder.state === "recording") recorder.stop();
+      }, 45_000);
+    }).catch((error: unknown) => {
+      console.error("Microphone permission failed.", error);
+      mediaStreamRef.current?.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+      setVoiceMessage("Microphone permission nahi mili. Browser settings mein mic allow karke phir try karein.");
+      setIsRecording(false);
+    });
   }
 
-  function readAnswerAloud() {
-    if (!answer || !window.speechSynthesis) {
+  function speakText(text: string) {
+    if (!window.speechSynthesis) {
       setVoiceMessage("Is browser mein speech playback available nahi hai.");
       return;
     }
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(speechFriendlyText(answer));
+    const utterance = new SpeechSynthesisUtterance(speechFriendlyText(text));
     const { voice, hasFemaleVoice } = chooseVoice(availableVoices, voiceLanguage, voicePreference === "female");
     utterance.lang = voice?.lang ?? voiceLanguage;
     utterance.rate = 0.88;
@@ -345,6 +399,10 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
     window.speechSynthesis.speak(utterance);
   }
 
+  function readAnswerAloud() {
+    if (answer) speakText(answer);
+  }
+
   function stopSpeaking() {
     window.speechSynthesis?.cancel();
     setIsSpeaking(false);
@@ -359,10 +417,10 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
             <div><h3 id="ai-tutor-heading">Jarvis · AI Mentor</h3><span>Abhi seekh rahe ho: Level {lesson.level} — {lesson.title}</span></div>
             <button aria-label="Close Jarvis" className="jarvis-close" onClick={closeTutor} type="button">×</button>
           </header>
-          <p className="jarvis-intro">Poochho <strong>kaun kya karta hai</strong>, <strong>kaise hota hai</strong>, ya koi bhi lesson-based sawaal.</p>
+          <p className="jarvis-intro">Jarvis se English mein baat karo. Woh jawab dega, tumhari baat samjhega aur ek chhota correction dega.</p>
           <div className="tutor-quick-questions">
             {quickQuestions.map((prompt) => (
-              <button key={prompt} onClick={() => askTutor(prompt)} type="button">{prompt}</button>
+              <button disabled={isLoading} key={prompt} onClick={() => askWithText(prompt)} type="button">{prompt}</button>
             ))}
           </div>
           <div className="jarvis-voice-settings">
@@ -380,7 +438,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
             </label>
             {isSpeaking && <button onClick={stopSpeaking} type="button">■ Roko</button>}
           </div>
-          <form className="tutor-question-form" onSubmit={(event) => { event.preventDefault(); askTutor(); }}>
+          <form className="tutor-question-form" onSubmit={(event) => { event.preventDefault(); askWithText(); }}>
             <label className="sr-only" htmlFor="tutor-question">Jarvis se sawaal poochho</label>
             <input
               id="tutor-question"
@@ -388,19 +446,26 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
               placeholder="Poochho: ye kaise kaam karta hai?"
               value={question}
             />
-            <button disabled={!question.trim()} type="submit">Poochho <span>→</span></button>
+            <button disabled={!question.trim() || isLoading} type="submit">{isLoading ? "Soch raha hai..." : "Poochho"} <span>→</span></button>
           </form>
-          <button className={`voice-question ${isListening ? "listening" : ""}`} onClick={listenToQuestion} type="button">
-            <span>{isListening ? "●" : "◉"}</span>{isListening ? "Sun raha hoon..." : "Bol kar poochho"}
+          <button aria-pressed={isRecording} className={`voice-question ${isRecording ? "listening" : ""}`} disabled={isLoading} onClick={listenToQuestion} type="button">
+            <span>{isRecording ? "●" : "◉"}</span>{isRecording ? "Bolna khatam ho to yahan dabao" : "🎙 English mein bolo · max 45 sec"}
           </button>
+          {isLoading && <p className="voice-message" role="status">Jarvis tumhari baat sun kar jawab bana raha hai...</p>}
           {voiceMessage && <p className="voice-message" role="status">{voiceMessage}</p>}
-          {answer && (
+          {messages.length > 0 && (
             <div className="tutor-answer" role="status">
-              <div><span>JARVIS SAMAJHATA HAI</span><button aria-label="Answer suno" onClick={readAnswerAloud} type="button">🔊 Suno</button></div>
-              <p>{answer}</p>
+              <div><span>ENGLISH CONVERSATION</span>{answer && <button aria-label="Answer suno" onClick={readAnswerAloud} type="button">🔊 Suno</button>}</div>
+              <div className="tutor-message-list">
+                {messages.map((message, index) => (
+                  <p className={`tutor-message ${message.role === "model" ? "tutor-message-ai" : "tutor-message-user"}`} key={`${index}-${message.role}`}>
+                    <strong>{message.role === "model" ? "Jarvis" : "You"}</strong>{message.text}
+                  </p>
+                ))}
+              </div>
             </div>
           )}
-          <p className="tutor-disclaimer">Female voice available ho to use prefer kiya jayega; nahi to device ki available voice use hogi. Behtar pronunciation ke liye device ki English/Hindi voice install honi chahiye. Guided answers lesson-based hain.</p>
+          <p className="tutor-disclaimer">Voice chat ke liye microphone permission aur internet chahiye. Jarvis ki awaaz device ke English voice par depend karti hai.</p>
         </section>
       )}
       <button

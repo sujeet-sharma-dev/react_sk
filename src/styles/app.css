@@ -1,5 +1,3 @@
-@import "tailwindcss";
-
 :root {
   font-family: "DM Sans", sans-serif;
   color: #23332d;
@@ -218,6 +216,54 @@ h1,h2,h3,p { margin-top: 0; }
 .code-copy-wrap .modal-code { padding-top: 32px; }
 .code-copy-error { display: block; margin-top: 4px; color: #a55043; font-size: 9px; }
 @media (prefers-reduced-motion: reduce) { .modal-animation-flow i,.modal-animation-flow>span,.modal-animation-flow>strong,.modal-animation-types>div,.modal-animation-generic span,.modal-animation-generic strong,.modal-three-visual>i,.modal-three-visual>span,.modal-three-visual>strong,.mesh-result,.animation-loop { animation: none; } }
+.lesson-guide { margin: 14px 0; padding: 12px; border: 1px solid #e6ece4; border-radius: 8px; background: #fbfcfa; }
+.lesson-guide>h3 { margin: 0 0 9px; color: #52765c; font: 600 9px "DM Mono", monospace; letter-spacing: .45px; text-transform: uppercase; }
+.lesson-guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.lesson-guide-point { display: flex; min-width: 0; gap: 8px; padding: 8px; border: 1px solid #e9eee7; border-radius: 6px; background: #fff; }
+.lesson-guide-point>span { color: #82a088; font: 8px "DM Mono", monospace; }
+.lesson-guide-point strong { color: #53665a; font-size: 9px; }
+.lesson-guide-point p { margin: 4px 0 0; color: #79867d; font-size: 9px; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.lesson-guide-content { min-width: 0; flex: 1; }
+.lesson-mini-animation { position: relative; display: grid; min-height: 34px; grid-template-columns: auto 12px minmax(0, 1fr) auto; align-items: center; gap: 5px; overflow: hidden; margin-top: 7px; padding: 5px 6px; border: 1px solid #e4ece2; border-radius: 5px; background: #f8faf6; color: #7d8b7f; font: 7px "DM Mono", monospace; }
+.lesson-mini-animation>span,.lesson-mini-animation>b { padding: 4px 5px; border-radius: 4px; background: #eef4ed; white-space: nowrap; }
+.lesson-mini-animation>strong { min-width: 0; overflow: hidden; color: #477659; font: 600 8px "DM Sans", sans-serif; text-overflow: ellipsis; white-space: nowrap; }
+.lesson-mini-animation>i { color: #88a68b; font-size: 10px; font-style: normal; animation: lesson-mini-arrow 1.4s ease-in-out infinite alternate; }
+.lesson-mini-animation>b { color: #5e8266; font-weight: 500; animation: lesson-mini-result 1.8s ease-in-out infinite; }
+.lesson-mini-animation-1>span:first-child { animation: lesson-mini-highlight 1.8s ease-in-out infinite; }
+.lesson-mini-animation-2>i { animation-duration: 1s; }
+.lesson-mini-animation-3>strong { animation: lesson-mini-highlight 2s ease-in-out infinite; }
+.lesson-mini-animation-4>b { animation-duration: 1s; }
+.lesson-mini-animation-5>strong { animation: lesson-mini-highlight 1.6s ease-in-out infinite; }
+.lesson-mini-animation-6>b { color: #42774f; background: #e6f2e3; animation: lesson-mini-result 1.2s ease-in-out infinite; }
+@keyframes lesson-mini-arrow { to { transform: translateX(3px); opacity: .6; } }
+@keyframes lesson-mini-result { 50% { transform: translateY(-2px); box-shadow: 0 3px 8px rgb(75 120 86 / 16%); } }
+@keyframes lesson-mini-highlight { 50% { transform: scale(1.04); box-shadow: 0 0 0 3px rgb(110 155 120 / 12%); } }
+.lesson-project-preview { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 9px; padding: 10px; border: 1px solid #e0eadf; border-radius: 7px; background: linear-gradient(110deg, #f3f8f1, #fbfcf8); }
+.lesson-project-copy { display: flex; min-width: 0; flex-direction: column; gap: 4px; }
+.lesson-project-copy>span { color: #7d967f; font: 8px "DM Mono", monospace; letter-spacing: .5px; }
+.lesson-project-copy>strong { color: #3f6950; font-size: 10px; }
+.lesson-project-copy>small { color: #929e93; font-size: 8px; }
+.lesson-project-animation { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 7px; width: min(58%, 235px); min-width: 175px; padding: 8px; border: 1px solid #e1e9de; border-radius: 6px; background: #fff; color: #879288; font: 7px "DM Mono", monospace; }
+.lesson-project-animation>span { padding: 5px; border-radius: 4px; background: #f0f5ee; }
+.lesson-project-animation>b { max-width: 95px; overflow: hidden; color: #487455; text-overflow: ellipsis; white-space: nowrap; animation: modal-step-highlight 3.6s ease-in-out infinite; }
+.lesson-project-animation>i { position: absolute; top: 50%; left: 19%; width: 7px; height: 7px; border-radius: 50%; background: #69a174; box-shadow: 0 0 0 4px rgb(105 161 116 / 15%); animation: lesson-project-travel 2.8s ease-in-out infinite; }
+@keyframes lesson-project-travel { 0%, 100% { transform: translate(0, -50%); opacity: .65; } 50% { transform: translate(150px, -50%); opacity: 1; } }
+.tutor-quick-questions button:disabled,.voice-question:disabled { cursor: wait; opacity: .55; }
+.tutor-message-list { display: grid; gap: 7px; max-height: 190px; overflow-y: auto; margin-top: 7px; }
+.tutor-message { display: grid; gap: 3px; margin: 0; padding: 7px; border-radius: 6px; color: #66776a; font-size: 9px; line-height: 1.55; white-space: pre-line; }
+.tutor-message strong { color: #54755b; font-size: 8px; }
+.tutor-message-user { background: #eef4ed; }
+.tutor-message-ai { background: #fff; }
+@media (max-width: 600px) {
+  .lesson-guide { padding: 9px; }
+  .lesson-guide-grid { grid-template-columns: 1fr; }
+  .lesson-project-preview { align-items: stretch; flex-direction: column; }
+  .lesson-project-animation { width: 100%; }
+  @keyframes lesson-project-travel { 0%, 100% { transform: translate(0, -50%); opacity: .65; } 50% { transform: translate(60vw, -50%); opacity: 1; } }
+}
+@media (prefers-reduced-motion: reduce) { .lesson-project-animation>b,.lesson-project-animation>i,.lesson-mini-animation>* { animation: none; } }
+@media (max-width: 600px) { body { min-width: 320px; } }
+@media (max-width: 600px) { .course-progress-divider,.course-next { display: none; } }
 .topbar-actions { position: relative; }
 .topbar-date { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .header-user { display: flex; align-items: center; gap: 7px; color: #43544a; font-size: 10px; white-space: nowrap; }
