@@ -15,15 +15,38 @@ function isTutorMessage(value: unknown): value is TutorMessage {
     && message.text.length <= 2000;
 }
 
-export async function POST(request: Request) {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return NextResponse.json(
-      { error: "Jarvis ko chalane ke liye .env mein GEMINI_API_KEY set karke app restart karein." },
-      { status: 503 },
-    );
-  }
+function getLocalFallbackAnswer(
+  message: string,
+  lesson: Record<string, unknown>,
+  _stage: Record<string, unknown>,
+  language: "Hindi" | "English"
+): string {
+  const lessonTitle = typeof lesson.title === "string" ? lesson.title : "this lesson";
+  const lessonExplain = typeof lesson.explain === "string" ? lesson.explain : "";
+  const lessonPractice = typeof lesson.practice === "string" ? lesson.practice : "";
+  const lowerMsg = message.toLowerCase();
+  const isHindi = language === "Hindi";
+  const t = (hi: string, en: string) => isHindi ? hi : en;
 
+  if (lowerMsg.includes("kaun") || lowerMsg.includes("role") || lowerMsg.includes("kya karta") || lowerMsg.includes("what is") || lowerMsg.includes("who")) {
+    return t(`Is lesson mein "${lessonTitle}" ka main concept hai. ${lessonExplain}`, `In this lesson, the main concept is "${lessonTitle}". ${lessonExplain}`);
+  }
+  if (lowerMsg.includes("step") || lowerMsg.includes("kaise") || lowerMsg.includes("how") || lowerMsg.includes("flow")) {
+    return t(`Step-by-step: 1) "${lessonTitle}" samjhein. 2) Example dekhein. 3) Practice: ${lessonPractice}. 4) Result check karein.`, `Step by step: 1) Understand "${lessonTitle}". 2) See the example. 3) Practice: ${lessonPractice}. 4) Check your result.`);
+  }
+  if (lowerMsg.includes("example") || lowerMsg.includes("real-life") || lowerMsg.includes("asaan")) {
+    return t(`Example: "${lessonTitle}" samjhein: ${lessonExplain}. Ab ise project mein try karein.`, `Example: Understand "${lessonTitle}" like this: ${lessonExplain}. Now try it in your project.`);
+  }
+  if (lowerMsg.includes("galti") || lowerMsg.includes("mistake") || lowerMsg.includes("error")) {
+    return t(`Common galti: concept dobara na padhna ya practice nahi karna. ${lessonExplain} se shuru karein.`, `Common mistake: not re-reading or skipping practice. Start with ${lessonExplain}, then complete practice.`);
+  }
+  if (lowerMsg.includes("code") || lowerMsg.includes("samjha") || lowerMsg.includes("explain")) {
+    return t(`Code samajhne ka tareeka: pehle "${lessonTitle}" ka problem dekhein, phir variables aur functions follow karein. Core: ${lessonExplain}`, `How to understand code: first see what "${lessonTitle}" solves, then follow variables/functions. Core: ${lessonExplain}`);
+  }
+  return t(`Main Jarvis hoon, aapka AI mentor. Lesson "${lessonTitle}" mein help kar sakta hoon. Concept: ${lessonExplain}. Practice: ${lessonPractice}. Koi specific sawal poochein!`, `I'm Jarvis, your AI mentor. I can help with "${lessonTitle}". Concept: ${lessonExplain}. Practice: ${lessonPractice}. Ask a specific question!`);
+}
+
+export async function POST(request: Request) {
   let payload: unknown;
   try {
     payload = await request.json();
@@ -56,6 +79,14 @@ export async function POST(request: Request) {
   }
   if (message.length > 2000 || (!message && !audio)) {
     return NextResponse.json({ error: "Sawaal likhein ya microphone se bolkar poochhein." }, { status: 400 });
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+
+  // No API key? Use local fallback — works on any browser without any setup
+  if (!apiKey) {
+    const answer = getLocalFallbackAnswer(message, lesson, stage, language);
+    return NextResponse.json({ answer, source: "local" });
   }
 
   const userParts: Array<Record<string, unknown>> = [];
@@ -105,7 +136,8 @@ export async function POST(request: Request) {
         ? result.error.message
         : "Gemini tutor request failed.";
       console.error("Gemini tutor request failed.", response.status, errorMessage);
-      return NextResponse.json({ error: errorMessage }, { status: 502 });
+      const fallbackAnswer = getLocalFallbackAnswer(message, lesson, stage, language);
+      return NextResponse.json({ answer: fallbackAnswer, source: "local-fallback" });
     }
 
     const candidate = typeof result === "object" && result !== null && "candidates" in result
@@ -121,14 +153,13 @@ export async function POST(request: Request) {
       .trim();
 
     if (!answer) {
-      return NextResponse.json({ error: "Jarvis ko jawab nahi mila. Dobara try karein." }, { status: 502 });
+      const fallbackAnswer = getLocalFallbackAnswer(message, lesson, stage, language);
+      return NextResponse.json({ answer: fallbackAnswer, source: "local-fallback" });
     }
-    return NextResponse.json({ answer });
+    return NextResponse.json({ answer, source: "gemini" });
   } catch (error) {
     console.error("Gemini tutor could not be reached.", error);
-    return NextResponse.json(
-      { error: "Gemini tutor tak pahunch nahi hui. Internet connection check karke phir try karein." },
-      { status: 502 },
-    );
+    const fallbackAnswer = getLocalFallbackAnswer(message, lesson, stage, language);
+    return NextResponse.json({ answer: fallbackAnswer, source: "local-fallback" });
   }
 }
