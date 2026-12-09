@@ -2,6 +2,7 @@ export type LessonDraft = {
   title: string;
   explain: string;
   practice: string;
+  example?: string;
 };
 
 export type CurriculumLesson = LessonDraft & {
@@ -27,16 +28,16 @@ const stages: StageDraft[] = [
     code: "<h1>Mera pehla page</h1>\n<button>Click karo</button>",
     startLevel: 0,
     lessons: [
-      { title: "Code kya hota hai?", explain: "Code computer ko diye gaye seedhe instructions hote hain. Hum chhoti instructions jodkar websites aur apps banate hain.", practice: "Apni roz ki ek activity ko 3 chhote instructions mein likho." },
-      { title: "Developer setup", explain: "VS Code editor hai, browser tumhara output dikhata hai, aur Node.js JavaScript tools chalata hai.", practice: "VS Code, Node.js aur Chrome install karke versions check karo." },
-      { title: "Files aur folders", explain: "Project ko saaf folders mein rakhne se files dhoondhna aur app ko badhana aasan hota hai.", practice: "Ek folder banao aur usmein index.html, style.css aur app.js rakho." },
-      { title: "Terminal ke basics", explain: "Terminal se tum folders mein ja sakte ho aur commands chala sakte ho.", practice: "Terminal mein cd, dir aur node --version chalao." },
-      { title: "Internet aur web request", explain: "Browser URL maangta hai, server response bhejta hai, aur browser page render karta hai.", practice: "Browser DevTools ke Network tab mein kisi page ka request dekho." },
-      { title: "HTML se structure", explain: "HTML page ke content ko headings, paragraphs, links aur buttons jaise elements mein rakhta hai.", practice: "Apne naam ki heading, intro paragraph aur link wala page banao." },
-      { title: "CSS se style", explain: "CSS HTML ko rang, spacing, layout aur readable typography deti hai.", practice: "Apne page ko background color, font aur spacing do." },
-      { title: "Responsive web", explain: "Responsive layout phone aur desktop dono screen sizes ke mutabik adjust hota hai.", practice: "Browser ko mobile width par resize karke apna page theek karo." },
-      { title: "Git ka pehla commit", explain: "Git code ke changes ka history rakhta hai, taaki tum compare kar sako aur purane versions par laut sako.", practice: "git init, git add . aur git commit chalao." },
-      { title: "Pehla mini project", explain: "Ab HTML, CSS aur Git ko jodkar ek chhota profile page publish karne layak banao.", practice: "About, skills aur contact section wala personal profile page banao." },
+      { title: "Code kya hota hai?", explain: "Code computer ko diye gaye seedhe instructions hote hain. Hum chhoti instructions jodkar websites aur apps banate hain.", practice: "Apni roz ki ek activity ko 3 chhote instructions mein likho.", example: '1. Browser kholo\n2. Website ka address likho\n3. Enter dabao' },
+      { title: "Developer setup", explain: "VS Code editor hai, browser tumhara output dikhata hai, aur Node.js JavaScript tools chalata hai.", practice: "VS Code, Node.js aur Chrome install karke versions check karo.", example: 'node --version\nnpm --version\ncode --version' },
+      { title: "Files aur folders", explain: "Project ko saaf folders mein rakhne se files dhoondhna aur app ko badhana aasan hota hai.", practice: "Ek folder banao aur usmein index.html, style.css aur app.js rakho.", example: 'my-profile/\n  index.html\n  style.css\n  app.js' },
+      { title: "Terminal ke basics", explain: "Terminal se tum folders mein ja sakte ho aur commands chala sakte ho.", practice: "Terminal mein cd, dir aur node --version chalao.", example: 'cd my-profile\ndir\nnode --version' },
+      { title: "Internet aur web request", explain: "Browser URL maangta hai, server response bhejta hai, aur browser page render karta hai.", practice: "Browser DevTools ke Network tab mein kisi page ka request dekho.", example: 'Browser  →  GET /about\nServer   →  200 OK + HTML\nBrowser  →  Page render' },
+      { title: "HTML se structure", explain: "HTML page ke content ko headings, paragraphs, links aur buttons jaise elements mein rakhta hai.", practice: "Apne naam ki heading, intro paragraph aur link wala page banao.", example: '<h1>Mera naam Aarav hai</h1>\n<p>Main web development seekh raha hoon.</p>\n<a href="/about">Mere baare mein</a>' },
+      { title: "CSS se style", explain: "CSS HTML ko rang, spacing, layout aur readable typography deti hai.", practice: "Apne page ko background color, font aur spacing do.", example: 'body {\n  font-family: Arial, sans-serif;\n  color: #25352f;\n  background: #f4f7f2;\n}\n\nh1 {\n  margin-bottom: 8px;\n  color: #2f765d;\n}' },
+      { title: "Responsive web", explain: "Responsive layout phone aur desktop dono screen sizes ke mutabik adjust hota hai.", practice: "Browser ko mobile width par resize karke apna page theek karo.", example: '.profile-card {\n  width: min(100% - 32px, 600px);\n  margin: 0 auto;\n}\n\n@media (max-width: 480px) {\n  .profile-card { padding: 16px; }\n}' },
+      { title: "Git ka pehla commit", explain: "Git code ke changes ka history rakhta hai, taaki tum compare kar sako aur purane versions par laut sako.", practice: "git init, git add . aur git commit chalao.", example: 'git init\ngit add index.html style.css app.js\ngit commit -m "Create profile page"' },
+      { title: "Pehla mini project", explain: "Ab HTML, CSS aur Git ko jodkar ek chhota profile page publish karne layak banao.", practice: "About, skills aur contact section wala personal profile page banao.", example: '<main class="profile">\n  <h1>Aarav Sharma</h1>\n  <section><h2>About</h2><p>Web developer in progress.</p></section>\n  <section><h2>Skills</h2><p>HTML, CSS, JavaScript</p></section>\n  <a href="mailto:hello@example.com">Contact me</a>\n</main>' },
     ],
   },
   {
@@ -63,16 +64,16 @@ const stages: StageDraft[] = [
     code: 'type Learner = { name: string; level: number };\nconst learner: Learner = {\n  name: "Aarav", level: 0\n};',
     startLevel: 20,
     lessons: [
-      { title: "TypeScript kyun?", explain: "TypeScript JavaScript par types add karta hai, jisse galat values editor ya build ke waqt pakdi jaati hain.", practice: "JavaScript ke ek chhote function ko .ts file mein le jaakar type errors dekho." },
-      { title: "Type inference aur annotations", explain: "TypeScript aksar value se type khud samajhta hai; annotations tab likho jab intent saaf karna ho.", practice: "String aur number parameters wale typed function banao." },
-      { title: "Union aur literal types", explain: "Union type ek value ko allowed options mein se ek banata hai, jaise 'loading' | 'success' | 'error'.", practice: "API status ke liye union banao aur har case handle karo." },
-      { title: "Objects aur type aliases", explain: "Type alias object ka shape define karta hai, taaki galat/missing fields compile time par pakde jaayen.", practice: "Product type banao jisme name, price aur inStock ho." },
-      { title: "Interfaces aur optional fields", explain: "Interface object contracts batata hai; ? se optional property mark hoti hai.", practice: "Profile interface banao jisme optional avatarUrl ho." },
-      { title: "Arrays, tuples aur records", explain: "In types se fixed pairs, typed lists aur keyed dictionaries ko describe kar sakte ho.", practice: "Typed todo list aur id-se-todo Record define karo." },
-      { title: "Narrowing aur type guards", explain: "if check ke baad TypeScript union ko chhote, safe type mein narrow kar sakta hai.", practice: "string | number value ko typeof se safely format karo." },
-      { title: "Generics ka pehla use", explain: "Generic function input ka type yaad rakhta hai aur usi type ka result deta hai.", practice: "T type use karke identity<T>(value: T) function banao." },
-      { title: "DOM aur API types", explain: "DOM elements ko narrow karo aur API response ko unknown maan kar validate karo.", practice: "Input element ko safely read karo aur response type define karo." },
-      { title: "tsconfig aur strict mode", explain: "tsconfig project ke compiler rules rakhta hai; strict options chhupe type errors kam karte hain.", practice: "strict true karo aur apne project ke type errors fix karo." },
+      { title: "TypeScript kyun?", explain: "TypeScript JavaScript par types add karta hai, jisse galat values editor ya build ke waqt pakdi jaati hain.", practice: "JavaScript ke ek chhote function ko .ts file mein le jaakar type errors dekho.", example: 'function add(a: number, b: number): number {\n  return a + b;\n}\n\nadd(10, 5); // 15' },
+      { title: "Type inference aur annotations", explain: "TypeScript aksar value se type khud samajhta hai; annotations tab likho jab intent saaf karna ho.", practice: "String aur number parameters wale typed function banao.", example: 'const authorName: string = "Aarav";\nconst level = 27; // inferred as number\n\nfunction double(value: number): number {\n  return value * 2;\n}' },
+      { title: "Union aur literal types", explain: "Union type ek value ko allowed options mein se ek banata hai, jaise 'loading' | 'success' | 'error'.", practice: "API status ke liye union banao aur har case handle karo.", example: 'type Status = "loading" | "success" | "error";\n\nlet status: Status = "loading";\nstatus = "success";' },
+      { title: "Objects aur type aliases", explain: "Type alias object ka shape define karta hai, taaki galat/missing fields compile time par pakde jaayen.", practice: "Product type banao jisme name, price aur inStock ho.", example: 'type Product = {\n  name: string;\n  price: number;\n  inStock: boolean;\n};' },
+      { title: "Interfaces aur optional fields", explain: "Interface object contracts batata hai; ? se optional property mark hoti hai.", practice: "Profile interface banao jisme optional avatarUrl ho.", example: 'interface Profile {\n  name: string;\n  avatarUrl?: string;\n}\n\nconst learner: Profile = { name: "Aarav" };' },
+      { title: "Arrays, tuples aur records", explain: "In types se fixed pairs, typed lists aur keyed dictionaries ko describe kar sakte ho.", practice: "Typed todo list aur id-se-todo Record define karo.", example: 'const todos: string[] = ["Learn", "Practice"];\nconst pair: [string, number] = ["Level", 27];\n\nconst todoById: Record<number, string> = {\n  1: "Learn arrays",\n};' },
+      { title: "Narrowing aur type guards", explain: "if check ke baad TypeScript union ko chhote, safe type mein narrow kar sakta hai.", practice: "string | number value ko typeof se safely format karo.", example: 'function format(value: string | number) {\n  if (typeof value === "string") {\n    return value.toUpperCase();\n  }\n  return value.toFixed(2);\n}' },
+      { title: "Generics ka pehla use", explain: "Generic function input ka type yaad rakhta hai aur usi type ka result deta hai.", practice: "T type use karke identity<T>(value: T) function banao.", example: 'function identity<T>(value: T): T {\n  return value;\n}\n\nconst name = identity("Aarav");\nconst level = identity(27);' },
+      { title: "DOM aur API types", explain: "DOM elements ko narrow karo aur API response ko unknown maan kar validate karo.", practice: "Input element ko safely read karo aur response type define karo.", example: 'const input = document.querySelector<HTMLInputElement>("#name");\n\nif (input) {\n  console.log(input.value);\n}\n\nconst response: unknown = await fetch("/api/learner");' },
+      { title: "tsconfig aur strict mode", explain: "tsconfig project ke compiler rules rakhta hai; strict options chhupe type errors kam karte hain.", practice: "strict true karo aur apne project ke type errors fix karo.", example: '{\n  "compilerOptions": {\n    "strict": true,\n    "target": "ES2022"\n  }\n}' },
     ],
   },
   {
@@ -153,16 +154,16 @@ const stages: StageDraft[] = [
     code: '@app.get("/api/lessons/{lesson_id}")\ndef read_lesson(lesson_id: int):\n    return {"id": lesson_id, "title": "API basics"}',
     startLevel: 70,
     lessons: [
-      { title: "Client-server aur HTTP", explain: "Client request bhejta hai; server status code, headers aur body ke saath response deta hai.", practice: "Browser Network tab mein GET request aur response status identify karo." },
-      { title: "REST API design", explain: "REST resources ko URLs se represent karta hai; HTTP methods action batate hain.", practice: "Lessons ke liye GET, POST, PATCH aur DELETE endpoints design karo." },
-      { title: "FastAPI ka pehla route", explain: "FastAPI Python type hints se request parsing aur API documentation banata hai.", practice: "GET /health route banao aur /docs mein check karo." },
-      { title: "Request validation", explain: "User input ko database ya logic tak pahunchne se pehle shape aur rules se validate karo.", practice: "Pydantic model banao jo title required aur length limited rakhe." },
-      { title: "Status codes aur errors", explain: "Sahi status codes client ko batate hain request successful thi, invalid thi, ya resource missing tha.", practice: "Invalid id par 404 aur invalid input par 422 return karo." },
-      { title: "SQL aur relational database", explain: "Tables rows mein data rakhte hain; primary aur foreign keys relations ko jodte hain.", practice: "users aur lessons tables ka simple schema likho." },
-      { title: "CRUD aur migrations", explain: "CRUD create/read/update/delete hai; migrations schema changes ko versioned rakhti hain.", practice: "Lesson create aur list operation database ke saath implement karo." },
-      { title: "Auth, password aur sessions", explain: "Password hash karo, secrets server par rakho, aur user identity ko securely verify karo.", practice: "Login flow ke safe steps likho; plaintext password kabhi store mat karo." },
-      { title: "API tests aur logging", explain: "Tests endpoints ka contract check karte hain; structured logs debugging ko asaan karte hain.", practice: "Success, invalid input aur not-found ke API tests likho." },
-      { title: "Deploy aur environment config", explain: "Backend ko production mein chalane ke liye configuration, logs, database aur HTTPS sahi hone chahiye.", practice: "Local .env ko gitignore karo aur staging health endpoint test karo." },
+      { title: "Client-server aur HTTP", explain: "Client request bhejta hai; server status code, headers aur body ke saath response deta hai.", practice: "Browser Network tab mein GET request aur response status identify karo.", example: 'Client → GET /api/lessons\nServer → 200 OK\n        Content-Type: application/json\n        [{"id": 1, "title": "HTML"}]' },
+      { title: "REST API design", explain: "REST resources ko URLs se represent karta hai; HTTP methods action batate hain.", practice: "Lessons ke liye GET, POST, PATCH aur DELETE endpoints design karo.", example: 'GET    /api/lessons       # list\nPOST   /api/lessons       # create\nPATCH  /api/lessons/12    # update\nDELETE /api/lessons/12    # remove' },
+      { title: "FastAPI ka pehla route", explain: "FastAPI Python type hints se request parsing aur API documentation banata hai.", practice: "GET /health route banao aur /docs mein check karo.", example: 'from fastapi import FastAPI\n\napp = FastAPI()\n\n@app.get("/health")\ndef health():\n    return {"status": "ok"}' },
+      { title: "Request validation", explain: "User input ko database ya logic tak pahunchne se pehle shape aur rules se validate karo.", practice: "Pydantic model banao jo title required aur length limited rakhe.", example: 'from pydantic import BaseModel, Field\n\nclass LessonInput(BaseModel):\n    title: str = Field(min_length=1, max_length=100)\n\n@app.post("/lessons")\ndef create_lesson(data: LessonInput):\n    return {"title": data.title}' },
+      { title: "Status codes aur errors", explain: "Sahi status codes client ko batate hain request successful thi, invalid thi, ya resource missing tha.", practice: "Invalid id par 404 aur invalid input par 422 return karo.", example: 'from fastapi import HTTPException\n\nlesson = lessons.get(lesson_id)\nif lesson is None:\n    raise HTTPException(status_code=404, detail="Lesson not found")\n\nreturn lesson' },
+      { title: "SQL aur relational database", explain: "Tables rows mein data rakhte hain; primary aur foreign keys relations ko jodte hain.", practice: "users aur lessons tables ka simple schema likho.", example: 'CREATE TABLE users (\n  id INTEGER PRIMARY KEY,\n  email TEXT UNIQUE NOT NULL\n);\n\nCREATE TABLE lessons (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER REFERENCES users(id)\n);' },
+      { title: "CRUD aur migrations", explain: "CRUD create/read/update/delete hai; migrations schema changes ko versioned rakhti hain.", practice: "Lesson create aur list operation database ke saath implement karo.", example: 'INSERT INTO lessons (title) VALUES (\'CSS basics\');\nSELECT id, title FROM lessons ORDER BY id;\nUPDATE lessons SET title = \'CSS styling\' WHERE id = 1;\nDELETE FROM lessons WHERE id = 1;' },
+      { title: "Auth, password aur sessions", explain: "Password hash karo, secrets server par rakho, aur user identity ko securely verify karo.", practice: "Login flow ke safe steps likho; plaintext password kabhi store mat karo.", example: 'password_hash = hash_password(password)\nuser = verify_password_and_find_user(email, password)\nsession_id = create_session(user.id)\nresponse.set_cookie(\n    "session", session_id,\n    httponly=True, secure=True, samesite="lax"\n)' },
+      { title: "API tests aur logging", explain: "Tests endpoints ka contract check karte hain; structured logs debugging ko asaan karte hain.", practice: "Success, invalid input aur not-found ke API tests likho.", example: 'def test_missing_lesson_returns_404(client):\n    response = client.get("/lessons/999")\n    assert response.status_code == 404\n\nlogger.info("lesson_read", extra={"lesson_id": lesson_id})' },
+      { title: "Deploy aur environment config", explain: "Backend ko production mein chalane ke liye configuration, logs, database aur HTTPS sahi hone chahiye.", practice: "Local .env ko gitignore karo aur staging health endpoint test karo.", example: 'import os\n\nDATABASE_URL = os.environ["DATABASE_URL"]\nSECRET_KEY = os.environ["SECRET_KEY"]\n\n# .gitignore\n.env\n' },
     ],
   },
   {
@@ -189,11 +190,11 @@ const stages: StageDraft[] = [
     code: 'const scene = new THREE.Scene();\nconst camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);\ncamera.position.z = 4;\nconst renderer = new THREE.WebGLRenderer({ antialias: true });\nrenderer.setSize(640, 360);\nconst cube: THREE.Mesh = new THREE.Mesh(\n  new THREE.BoxGeometry(),\n  new THREE.MeshBasicMaterial({ color: "#5c9b70" })\n);\nscene.add(cube);\nrenderer.render(scene, camera);',
     startLevel: 90,
     lessons: [
-      { title: "3D ka coordinate system", explain: "3D scene mein x, y aur z axes position aur direction batate hain; camera decide karta hai kya dikhega.", practice: "Cube ko x, y aur z par alag-alag move karke farq dekho." },
-      { title: "Scene, camera, renderer", explain: "Scene stage hai, camera nazariya hai, renderer scene ko canvas par draw karta hai.", practice: "PerspectiveCamera setup karo aur ek frame render karo." },
-      { title: "Geometry aur material", explain: "Geometry object ki shape hai; material uska rang aur surface behavior define karta hai.", practice: "BoxGeometry aur SphereGeometry ko alag materials ke saath add karo." },
-      { title: "Lights aur shadows", explain: "Lights realistic depth deti hain; shadows ke liye renderer, light aur object settings chahiye.", practice: "DirectionalLight add karo aur shadow toggle compare karo." },
-      { title: "Animation aur controls", explain: "requestAnimationFrame smooth render loop chalata hai; controls user ko scene ghumane dete hain.", practice: "Cube animate karo, OrbitControls se drag aur zoom test karo." },
+      { title: "3D ka coordinate system", explain: "3D space mein origin (0, 0, 0) se X left-right, Y up-down aur Z depth mein naapte hain. Object ki position badalne se woh inhi axes par move hota hai.", practice: "Cube ko x, y aur z par alag-alag move karke farq dekho.", example: 'const cube = new THREE.Mesh(\n  new THREE.BoxGeometry(),\n  new THREE.MeshBasicMaterial({ color: "seagreen" })\n);\n\ncube.position.set(1, 0, -2); // right, same height, deeper\nscene.add(cube);' },
+      { title: "Scene, camera, renderer", explain: "Scene 3D objects ka container hai, camera batata hai unhe kahan se dekhna hai, aur renderer scene ko canvas par pixels mein draw karta hai.", practice: "PerspectiveCamera setup karo aur ek frame render karo.", example: 'const scene = new THREE.Scene();\nconst camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);\ncamera.position.z = 4;\n\nconst renderer = new THREE.WebGLRenderer({ canvas });\nrenderer.render(scene, camera);' },
+      { title: "Geometry aur material", explain: "Geometry mesh ka shape/data banati hai; material uska rang aur surface look set karta hai. Mesh dono ko jodkar scene mein dikhne wala object banta hai.", practice: "BoxGeometry aur SphereGeometry ko alag materials ke saath add karo.", example: 'const geometry = new THREE.BoxGeometry(1, 1, 1);\nconst material = new THREE.MeshStandardMaterial({ color: "#5c9b70" });\nconst cube: THREE.Mesh = new THREE.Mesh(geometry, material);\n\nscene.add(cube);' },
+      { title: "Lights aur shadows", explain: "Light object par padkar shape aur depth dikhati hai. Shadow dikhane ke liye renderer, light aur object—teeno par shadow settings enable karni hoti hain.", practice: "DirectionalLight add karo aur shadow toggle compare karo.", example: 'renderer.shadowMap.enabled = true;\nlight.castShadow = true;\ncube.castShadow = true;\nfloor.receiveShadow = true;' },
+      { title: "Animation aur controls", explain: "requestAnimationFrame browser ke agle frame se pehle function chalata hai. Har frame object update karke render karo; OrbitControls user ko drag aur zoom karne deta hai.", practice: "Cube animate karo, OrbitControls se drag aur zoom test karo.", example: 'function animate() {\n  requestAnimationFrame(animate);\n  cube.rotation.y += 0.01;\n  controls.update();\n  renderer.render(scene, camera);\n}\n\nanimate();' },
     ],
   },
   {
@@ -294,12 +295,556 @@ const stages: StageDraft[] = [
   },
 ];
 
+const additionalLessonExamples: Record<number, string> = {
+  10: `const name = "Aarav";
+const score = 8;
+const isActive = true;
+console.log(typeof name, typeof score, typeof isActive);`,
+  11: `const course = "JavaScript";
+let lesson = 1;
+lesson += 1;
+console.log(course, lesson);`,
+  12: `const price = 120;
+const hasDiscount = price > 100;
+const finalPrice = hasDiscount ? price - 20 : price;
+console.log(finalPrice);`,
+  13: `const age = 18;
+if (age >= 18) {
+  console.log("Adult");
+} else {
+  console.log("Under 18");
+}`,
+  14: `let total = 0;
+for (let number = 1; number <= 10; number += 1) {
+  total += number;
+}
+console.log(total);`,
+  15: `function add(first: number, second: number): number {
+  return first + second;
+}
+console.log(add(4, 6));`,
+  16: `const scores = [42, 75, 88, 31];
+const passing = scores.filter((score) => score >= 40);
+console.log(passing);`,
+  17: `const learner = { name: "Aarav", level: 10 };
+const json = JSON.stringify(learner);
+console.log(json);`,
+  18: `const button = document.querySelector<HTMLButtonElement>("#save");
+button?.addEventListener("click", () => {
+  document.querySelector("h1")!.textContent = "Saved";
+});`,
+  19: `async function loadLessons() {
+  const response = await fetch("/api/lessons");
+  if (!response.ok) throw new Error("Request failed");
+  return response.json();
+}`,
+
+  30: `function Welcome() {
+  return <h1>Namaste, learner!</h1>;
+}`,
+  31: `const title = "React lesson";
+return <h1 className="lesson-title">{title}</h1>;`,
+  32: `type GreetingProps = { name: string };
+function Greeting({ name }: GreetingProps) {
+  return <p>Namaste, {name}!</p>;
+}`,
+  33: `type CourseCardProps = {
+  title: string;
+  durationMinutes: number;
+};
+function CourseCard({ title, durationMinutes }: CourseCardProps) {
+  return <article>{title} · {durationMinutes} min</article>;
+}`,
+  34: `const [count, setCount] = useState(0);
+return <button onClick={() => setCount(count + 1)}>{count}</button>;`,
+  35: `const [name, setName] = useState("");
+return <input value={name} onChange={(event) => setName(event.target.value)} />;`,
+  36: `const lessons = [{ id: 1, title: "HTML" }, { id: 2, title: "CSS" }];
+return lessons.map((lesson) => <li key={lesson.id}>{lesson.title}</li>);`,
+  37: `return isLoading
+  ? <p>Loading...</p>
+  : <p>Lessons ready</p>;`,
+  38: `function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  event.preventDefault();
+  if (!email.includes("@")) setError("Email sahi likho");
+}`,
+  39: `function LessonPage() {
+  return <main><LessonHeader /><LessonContent /><LessonFooter /></main>;
+}`,
+
+  40: `function Counter() {
+  const [count, setCount] = useState(0);
+  return <button onClick={() => setCount(count + 1)}>{count}</button>;
+}`,
+  41: `setCount((previousCount) => previousCount + 1);
+setItems((previousItems) => [...previousItems, newItem]);`,
+  42: `function Parent() {
+  const [query, setQuery] = useState("");
+  return <SearchBox value={query} onChange={setQuery} />;
+}`,
+  43: `useEffect(() => {
+  const timer = window.setInterval(refresh, 5000);
+  return () => window.clearInterval(timer);
+}, []);`,
+  44: `useEffect(() => {
+  const controller = new AbortController();
+  fetch("/api/lessons", { signal: controller.signal });
+  return () => controller.abort();
+}, []);`,
+  45: `const inputRef = useRef<HTMLInputElement>(null);
+return <><input ref={inputRef} /><button onClick={() => inputRef.current?.focus()}>Focus</button></>;`,
+  46: `const CourseContext = createContext<string>("Web basics");
+function CourseName() {
+  const course = useContext(CourseContext);
+  return <p>{course}</p>;
+}`,
+  47: `function useToggle(initialValue = false) {
+  const [value, setValue] = useState(initialValue);
+  const toggle = () => setValue((current) => !current);
+  return [value, toggle] as const;
+}`,
+  48: `const button = screen.getByRole("button", { name: "Save lesson" });
+await user.click(button);
+expect(screen.getByText("Saved")).toBeVisible();`,
+  49: `const visibleLessons = useMemo(
+  () => lessons.filter((lesson) => lesson.title.includes(query)),
+  [lessons, query],
+);`,
+
+  50: `npx create-next-app@latest my-course --typescript
+cd my-course
+npm run dev`,
+  51: `app/
+  page.tsx                 -> /
+  courses/page.tsx         -> /courses
+  courses/[id]/page.tsx    -> /courses/123`,
+  52: `app/courses/loading.tsx
+app/courses/error.tsx
+
+// loading.tsx shows while the route loads;
+// error.tsx handles route errors.`,
+  53: `// Server Component: data and secrets stay on server.
+export default async function Page() {
+  return <LessonList />;
+}
+
+// Add "use client" only for browser state/events.`,
+  54: `export default async function Page() {
+  const response = await fetch("https://example.com/api/courses");
+  const courses = await response.json();
+  return <CourseList courses={courses} />;
+}`,
+  55: `const response = await fetch("https://example.com/api/courses", {
+  next: { revalidate: 60 },
+});`,
+  56: `export async function GET() {
+  return Response.json([{ id: 1, title: "HTML" }]);
+}
+
+export async function POST(request: Request) {
+  const input = await request.json();
+  return Response.json(input, { status: 201 });
+}`,
+  57: `"use server";
+export async function saveCourse(formData: FormData) {
+  const title = String(formData.get("title") ?? "");
+  if (!title.trim()) throw new Error("Title required");
+}`,
+  58: `import { redirect } from "next/navigation";
+export default async function Page() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return <Dashboard user={user} />;
+}`,
+  59: `npm run build
+npm run start
+
+# Configure DATABASE_URL and AUTH_SECRET
+# in the hosting provider's environment settings.`,
+
+  60: `print("Hello, learner!")
+print(2 + 3)`,
+  61: `name: str = "Aarav"
+level: int = 65
+is_learning: bool = True
+print(name, level, is_learning)`,
+  62: `name = "Aarav"
+course = "Python"
+message = f"{name} is learning {course}."
+print(message)`,
+  63: `score = 72
+if score >= 40:
+    print("Pass")
+else:
+    print("Try again")`,
+  64: `topics = ["HTML", "CSS"]
+course = {"name": "Web basics", "level": 1}
+unique_topics = set(topics)
+print(course["name"], unique_topics)`,
+  65: `def total_with_tax(price: float, tax_rate: float) -> float:
+    return price * (1 + tax_rate)
+
+print(total_with_tax(100.0, 0.18))`,
+  66: `# math_tools.py
+def double(value: int) -> int:
+    return value * 2
+
+# app.py
+from math_tools import double
+print(double(4))`,
+  67: `try:
+    with open("notes.txt", encoding="utf-8") as file:
+        text = file.read()
+except FileNotFoundError:
+    text = "Notes file nahi mili"
+print(text)`,
+  68: `class Course:
+    def __init__(self, title: str):
+        self.title = title
+        self.completed = False
+
+    def complete(self) -> None:
+        self.completed = True`,
+  69: `def total_price(prices):
+    return sum(prices)
+
+def test_total_price():
+    assert total_price([10, 20]) == 30`,
+
+  80: `User 1 --- * Enrollment * --- 1 Course
+Course 1 --- * Lesson
+
+-- Enrollment joins users to courses.`,
+  81: `SELECT courses.title, lessons.title
+FROM courses
+JOIN lessons ON lessons.course_id = courses.id
+WHERE courses.is_published = TRUE;`,
+  82: `CREATE INDEX idx_lessons_course_id ON lessons(course_id);
+SELECT id, title FROM lessons
+WHERE course_id = 7 AND id > 20
+ORDER BY id LIMIT 20;`,
+  83: `BEGIN;
+UPDATE courses SET seats = seats - 1 WHERE id = 7;
+INSERT INTO enrollments (user_id, course_id) VALUES (4, 7);
+COMMIT;`,
+  84: `# Use a bound parameter, not string concatenation.
+cursor.execute(
+    "SELECT id FROM users WHERE email = %s",
+    (email,)
+)
+safe_html = escape(user_input)`,
+  85: `DATABASE_URL = os.environ["DATABASE_URL"]
+SECRET_KEY = os.environ["SECRET_KEY"]
+
+# Grant the app only the database permissions it needs.`,
+  86: `def test_course_title_is_required(client):
+    response = client.post("/courses", json={"title": ""})
+    assert response.status_code == 422
+
+# Also test the API and full user flow separately.`,
+  87: `git switch -c feature/course-search
+git add src/CourseSearch.tsx
+git commit -m "Add course search"
+git push -u origin feature/course-search`,
+  88: `logger.info("course_loaded", extra={"course_id": course_id})
+try:
+    load_course(course_id)
+except CourseNotFound:
+    logger.warning("course_missing", extra={"course_id": course_id})`,
+  89: `def list_courses(repository):
+    return repository.find_published()
+
+# Route handles HTTP; service handles rules;
+# repository handles database queries.`,
+
+  95: `User story:
+As a learner, I want to track lessons,
+so I can continue where I stopped.
+
+MVP: sign in, list lessons, save progress.`,
+  96: `Browser
+  -> React UI
+  -> authenticated API
+  -> SQL database
+  <- JSON response
+  <- updated progress`,
+  97: `type Course = { id: number; title: string };
+function CourseCard({ course }: { course: Course }) {
+  return <article><h2>{course.title}</h2></article>;
+}`,
+  98: `@app.get("/api/courses/{course_id}")
+def read_course(course_id: int):
+    course = repository.get(course_id)
+    if course is None:
+        raise HTTPException(status_code=404)
+    return course`,
+  99: `BEGIN;
+INSERT INTO enrollments (user_id, course_id) VALUES (4, 7);
+UPDATE users SET last_course_id = 7 WHERE id = 4;
+COMMIT;`,
+  100: `npm run test
+npm run build
+
+# Deploy, then check /api/health
+# and complete one real learner journey.`,
+
+  101: `// Choose based on team skills, rendering needs
+// and ecosystem; benchmark your real use case.
+const options = ["Vue", "Angular", "Svelte", "Astro"];`,
+  102: `<script setup lang="ts">
+import { ref } from "vue";
+const count = ref(0);
+</script>
+<button @click="count++">{{ count }}</button>`,
+  103: `<script setup lang="ts">
+defineProps<{ title: string; price: number }>();
+const emit = defineEmits<{ add: [id: number] }>();
+</script>
+<button @click="emit('add', 1)">Add</button>`,
+  104: `const routes = [
+  { path: "/", component: HomeView },
+  { path: "/courses", component: CourseList },
+];
+const selectedCourse = ref<number | null>(null);`,
+  105: `@Component({
+  selector: "app-course-list",
+  standalone: true,
+  template: "<h2>{{ title }}</h2>",
+})
+export class CourseListComponent {
+  title = "Courses";
+}`,
+  106: `@Injectable({ providedIn: "root" })
+export class CourseService {
+  constructor(private http: HttpClient) {}
+  list() { return this.http.get<Course[]>("/api/courses"); }
+}`,
+  107: `<script lang="ts">
+let count = $state(0);
+</script>
+<button onclick={() => count++}>{count}</button>`,
+  108: `// src/routes/courses/+page.server.ts
+export async function load({ fetch }) {
+  const response = await fetch("/api/courses");
+  return { courses: await response.json() };
+}`,
+  109: `---
+const courses = await getCollection("courses");
+---
+<h1>Courses</h1>
+{courses.map((course) => <CourseCard course={course} />)}`,
+  110: `const courses = await fetchCourses();
+const filtered = courses.filter((course) =>
+  course.title.toLowerCase().includes(search.toLowerCase())
+);
+return <CourseCatalog courses={filtered} />;`,
+
+  111: `import express from "express";
+const app = express();
+app.get("/api/health", (_req, res) => res.json({ ok: true }));`,
+  112: `app.use(express.json());
+app.use((request, _response, next) => {
+  console.info(request.method, request.path);
+  next();
+});`,
+  113: `const schema = z.object({ title: z.string().min(1) });
+const result = schema.safeParse(request.body);
+if (!result.success) return response.status(400).json(result.error);`,
+  114: `async function listCourses(repository: CourseRepository) {
+  return repository.findAll();
+}
+app.get("/courses", async (_req, res) => res.json(await listCourses(repo)));`,
+  115: `it("returns 401 without a session", async () => {
+  const response = await request(app).get("/api/private");
+  expect(response.status).toBe(401);
+});`,
+  116: `@Module({
+  controllers: [CoursesController],
+  providers: [CoursesService],
+})
+export class CoursesModule {}`,
+  117: `@Injectable()
+export class CoursesService {
+  constructor(private readonly repository: CoursesRepository) {}
+  list() { return this.repository.findAll(); }
+}`,
+  118: `@UseGuards(AuthGuard)
+@Post("courses")
+create(@Body() input: CreateCourseDto) {
+  return this.coursesService.create(input);
+}`,
+  119: `const app = new Hono();
+app.get("/api/courses", (context) =>
+  context.json([{ id: 1, title: "CSS" }])
+);`,
+  120: `const response = await app.request("/api/courses");
+if (!response.ok) throw new Error("API failed");
+const courses = await response.json();`,
+
+  121: `# Django: batteries included
+# Flask: small and flexible
+# FastAPI: typed APIs and async
+framework = choose_for_project(needs, team_skills)`,
+  122: `django-admin startproject config .
+python manage.py startapp courses
+
+# config/ holds settings; courses/ owns that feature.`,
+  123: `class Course(models.Model):
+    title = models.CharField(max_length=100)
+
+python manage.py makemigrations
+python manage.py migrate`,
+  124: `path("courses/", views.course_list, name="course-list")
+
+def course_list(request):
+    courses = Course.objects.all()
+    return render(request, "courses/list.html", {"courses": courses})`,
+  125: `@login_required
+def edit_course(request, course_id):
+    if not request.user.is_staff:
+        raise PermissionDenied
+    return render(request, "courses/edit.html")`,
+  126: `class CourseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Course
+        fields = ["id", "title"]
+
+class CourseViewSet(viewsets.ReadOnlyModelViewSet):
+    queryset = Course.objects.all()
+    serializer_class = CourseSerializer`,
+  127: `def create_app():
+    app = Flask(__name__)
+
+    @app.get("/health")
+    def health():
+        return {"status": "ok"}
+
+    return app`,
+  128: `courses = Blueprint("courses", __name__)
+
+@courses.get("/")
+def list_courses():
+    return jsonify(repository.find_all())
+
+app.register_blueprint(courses, url_prefix="/courses")`,
+  129: `async def get_courses(repository: CourseRepository = Depends(get_repository)):
+    return await repository.list()
+
+client = TestClient(app)
+assert client.get("/courses").status_code == 200`,
+  130: `@app.get("/api/courses")
+def list_courses():
+    return repository.find_all()
+
+# Add request validation, tests and a README
+# before choosing a framework for the project.`,
+
+  131: `CREATE TABLE courses (
+  id INTEGER PRIMARY KEY,
+  title TEXT NOT NULL
+);
+SELECT id, title FROM courses;`,
+  132: `CREATE TABLE courses (
+  id BIGINT PRIMARY KEY,
+  title TEXT NOT NULL,
+  price NUMERIC(8, 2),
+  created_at TIMESTAMPTZ NOT NULL
+);`,
+  133: `CREATE TABLE lessons (
+  id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  course_id BIGINT NOT NULL REFERENCES courses(id),
+  title TEXT NOT NULL
+);`,
+  134: `SELECT title AS course_title, created_at AS published_on
+FROM courses;`,
+  135: `SELECT title, price
+FROM courses
+WHERE is_published = TRUE
+  AND price BETWEEN 0 AND 500;`,
+  136: `SELECT id, title
+FROM courses
+WHERE id > 100
+ORDER BY id
+LIMIT 10;`,
+  137: `SELECT DISTINCT category FROM courses;
+SELECT id, title FROM courses WHERE description IS NULL;`,
+  138: `SELECT COUNT(*) AS course_count,
+       AVG(price) AS average_price,
+       SUM(price) AS total_price
+FROM courses;`,
+  139: `SELECT category, COUNT(*) AS course_count
+FROM courses
+GROUP BY category
+HAVING COUNT(*) > 3;`,
+  140: `SELECT lessons.title, courses.title AS course_title
+FROM lessons
+INNER JOIN courses ON courses.id = lessons.course_id;`,
+  141: `SELECT courses.title, lessons.id
+FROM courses
+LEFT JOIN lessons ON lessons.course_id = courses.id
+WHERE lessons.id IS NULL;`,
+  142: `SELECT students.name, courses.title
+FROM enrollments
+JOIN students ON students.id = enrollments.student_id
+JOIN courses ON courses.id = enrollments.course_id;`,
+  143: `SELECT users.id, users.name
+FROM users
+WHERE EXISTS (
+  SELECT 1 FROM lessons
+  WHERE lessons.author_id = users.id
+);`,
+  144: `WITH lesson_counts AS (
+  SELECT course_id, COUNT(*) AS total
+  FROM lessons GROUP BY course_id
+)
+SELECT courses.title, lesson_counts.total
+FROM courses JOIN lesson_counts ON courses.id = lesson_counts.course_id;`,
+  145: `SELECT title,
+  CASE WHEN price = 0 THEN 'Free' ELSE 'Paid' END AS price_type,
+  COALESCE(description, 'No description') AS summary
+FROM courses;`,
+  146: `BEGIN;
+INSERT INTO lessons (course_id, title) VALUES (3, 'CSS');
+UPDATE courses SET updated_at = NOW() WHERE id = 3;
+COMMIT;`,
+  147: `CREATE TABLE lessons (
+  id BIGINT PRIMARY KEY,
+  course_id BIGINT NOT NULL REFERENCES courses(id),
+  title TEXT NOT NULL,
+  duration_minutes INTEGER CHECK (duration_minutes > 0)
+);`,
+  148: `CREATE TABLE courses (
+  id BIGINT PRIMARY KEY,
+  title TEXT NOT NULL
+);
+CREATE TABLE lessons (
+  id BIGINT PRIMARY KEY,
+  course_id BIGINT REFERENCES courses(id),
+  title TEXT NOT NULL
+);`,
+  149: `CREATE INDEX idx_lessons_course_id ON lessons(course_id);
+EXPLAIN SELECT id, title
+FROM lessons
+WHERE course_id = 3;`,
+  150: `BEGIN;
+INSERT INTO enrollments (user_id, course_id) VALUES (7, 3);
+COMMIT;
+
+SELECT course_id, user_id,
+  ROW_NUMBER() OVER (PARTITION BY course_id ORDER BY user_id) AS rank
+FROM enrollments;`,
+};
+
 export const curriculumStages: CurriculumStage[] = stages.map((stage) => ({
   ...stage,
-  lessons: stage.lessons.map((lesson, index) => ({
-    ...lesson,
-    level: stage.startLevel + index,
-  })),
+  lessons: stage.lessons.map((lesson, index) => {
+    const level = stage.startLevel + index;
+    return {
+      ...lesson,
+      example: lesson.example ?? additionalLessonExamples[level],
+      level,
+    };
+  }),
 }));
 
 export const curriculumLessons = curriculumStages.flatMap((stage) => stage.lessons);

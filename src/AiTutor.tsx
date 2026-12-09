@@ -351,9 +351,9 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
   }
 
   return (
-    <div className="jarvis-widget">
+    <div className={`jarvis-widget ${isOpen ? "is-open" : ""}`}>
       {isOpen && (
-        <section className="ai-tutor w-96 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl shadow-2xl" aria-labelledby="ai-tutor-heading">
+        <section className="ai-tutor rounded-xl shadow-2xl" aria-labelledby="ai-tutor-heading">
           <header className="ai-tutor-header">
             <span className="ai-tutor-mark">✦</span>
             <div><h3 id="ai-tutor-heading">Jarvis · AI Mentor</h3><span>Abhi seekh rahe ho: Level {lesson.level} — {lesson.title}</span></div>

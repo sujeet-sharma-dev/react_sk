@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import EnglishCourse from "./EnglishCourse";
+import CodeBlock from "./CodeBlock";
 import Roadmap from "./Roadmap";
 import { curriculumLessons, frameworkUpdates } from "./curriculum";
 
@@ -241,7 +242,7 @@ function ThreeLessonContent({ onReactClick }: { onReactClick: () => void }) {
           </ol>
         </div>
         <div className="code-heading"><h3>TypeScript mein cube ka setup</h3><span>TS</span></div>
-        <pre className="code-block"><code><span className="code-purple">import</span> * <span className="code-purple">as</span> THREE <span className="code-purple">from</span> <span className="code-green">"three"</span>;{"\n\n"}<span className="code-purple">const</span> scene = <span className="code-purple">new</span> THREE.Scene();{"\n"}<span className="code-purple">const</span> camera = <span className="code-purple">new</span> THREE.PerspectiveCamera(<span className="code-orange">45</span>, <span className="code-orange">1</span>, <span className="code-orange">0.1</span>, <span className="code-orange">100</span>);{"\n"}camera.position.z = <span className="code-orange">4</span>;{"\n\n"}<span className="code-purple">const</span> renderer = <span className="code-purple">new</span> THREE.WebGLRenderer({"{"} antialias: <span className="code-orange">true</span> {"}"});{"\n"}renderer.setSize(<span className="code-orange">640</span>, <span className="code-orange">360</span>);{"\n"}document.body.appendChild(renderer.domElement);{"\n\n"}<span className="code-purple">const</span> geometry = <span className="code-purple">new</span> THREE.BoxGeometry();{"\n"}<span className="code-purple">const</span> material = <span className="code-purple">new</span> THREE.MeshBasicMaterial({"{"} color: <span className="code-green">"#5c9b70"</span> {"}"});{"\n"}<span className="code-purple">const</span> cube: THREE.Mesh = <span className="code-purple">new</span> THREE.Mesh(geometry, material);{"\n"}scene.add(cube);{"\n"}renderer.render(scene, camera);</code></pre>
+        <CodeBlock className="code-block"><span className="code-purple">import</span> * <span className="code-purple">as</span> THREE <span className="code-purple">from</span> <span className="code-green">"three"</span>;{"\n\n"}<span className="code-purple">const</span> scene = <span className="code-purple">new</span> THREE.Scene();{"\n"}<span className="code-purple">const</span> camera = <span className="code-purple">new</span> THREE.PerspectiveCamera(<span className="code-orange">45</span>, <span className="code-orange">1</span>, <span className="code-orange">0.1</span>, <span className="code-orange">100</span>);{"\n"}camera.position.z = <span className="code-orange">4</span>;{"\n\n"}<span className="code-purple">const</span> renderer = <span className="code-purple">new</span> THREE.WebGLRenderer({"{"} antialias: <span className="code-orange">true</span> {"}"});{"\n"}renderer.setSize(<span className="code-orange">640</span>, <span className="code-orange">360</span>);{"\n"}document.body.appendChild(renderer.domElement);{"\n\n"}<span className="code-purple">const</span> geometry = <span className="code-purple">new</span> THREE.BoxGeometry();{"\n"}<span className="code-purple">const</span> material = <span className="code-purple">new</span> THREE.MeshBasicMaterial({"{"} color: <span className="code-green">"#5c9b70"</span> {"}"});{"\n"}<span className="code-purple">const</span> cube: THREE.Mesh = <span className="code-purple">new</span> THREE.Mesh(geometry, material);{"\n"}scene.add(cube);{"\n"}renderer.render(scene, camera);</CodeBlock>
         <div className="tip-callout"><span className="tip-icon">✳</span><p><strong>Ek line mein yaad rakho</strong><br />Geometry bataye “shape kya hai”; Material bataye “dikhe kaisa”; Mesh dono ko jodkar 3D object banaye.</p></div>
         <div className="lesson-footer"><span className="footer-note"><span className="footer-check">✓</span> Pehla 3D scene samajh aa gaya?</span><button className="complete-button" onClick={onReactClick} type="button">React Hooks par jao <span>→</span></button></div>
       </article>
@@ -337,10 +338,10 @@ function App() {
     if (!notificationsOpen) return;
     const closeOnOutsideClick = (event: PointerEvent) => {
       if (event.target instanceof Node && notificationActionsRef.current?.contains(event.target)) return;
-      setNotificationsOpen(false);
+      dismissNotifications();
     };
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setNotificationsOpen(false);
+      if (event.key === "Escape") dismissNotifications();
     };
     document.addEventListener("pointerdown", closeOnOutsideClick);
     document.addEventListener("keydown", closeOnEscape);
@@ -481,6 +482,11 @@ function App() {
     }
   }
 
+  function dismissNotifications() {
+    markFrameworkUpdatesRead();
+    setNotificationsOpen(false);
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -567,7 +573,7 @@ function App() {
                   ? `Notifications, ${unreadFrameworkUpdates.length} unread framework updates`
                   : "Notifications"}
               className="icon-button"
-              onClick={() => setNotificationsOpen((open) => !open)}
+              onClick={() => notificationsOpen ? dismissNotifications() : setNotificationsOpen(true)}
               type="button"
             >
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
@@ -582,7 +588,7 @@ function App() {
             >
               <div className="notification-popover-header">
                 <strong id="notifications-heading">Notifications</strong>
-                <button aria-label="Dismiss notifications panel" onClick={() => setNotificationsOpen(false)} type="button">×</button>
+                <button aria-label="Dismiss notifications panel" onClick={dismissNotifications} type="button">×</button>
               </div>
               {unreadFrameworkUpdates.length > 0 ? (
                 <div aria-live="polite" className="notification-update-list">
@@ -729,7 +735,7 @@ function App() {
                     </div>
 
                     <div className="code-heading"><h3>TypeScript mein code aisa dikhta hai</h3><span>TSX</span></div>
-                    <pre className="code-block"><code><span className="code-purple">import</span> {"{ useState }"} <span className="code-purple">from</span> <span className="code-green">"react"</span>;{"\n\n"}<span className="code-purple">function</span> <span className="code-blue">Counter</span>() {"{"}{"\n"}  <span className="code-purple">const</span> [count, setCount] = <span className="code-yellow">useState</span>&lt;<span className="code-orange">number</span>&gt;(<span className="code-orange">0</span>);{"\n\n"}  <span className="code-purple">return</span> ({"\n"}    &lt;button onClick={"{"}() =&gt;{"\n"}      <span className="code-yellow">setCount</span>((previous) =&gt; previous + <span className="code-orange">1</span>){"\n"}    {"}"}&gt;{"{"}count{"}"}&lt;/button&gt;{"\n"}  );{"\n"}{"}"}</code></pre>
+                    <CodeBlock className="code-block"><span className="code-purple">import</span> {"{ useState }"} <span className="code-purple">from</span> <span className="code-green">"react"</span>;{"\n\n"}<span className="code-purple">function</span> <span className="code-blue">Counter</span>() {"{"}{"\n"}  <span className="code-purple">const</span> [count, setCount] = <span className="code-yellow">useState</span>&lt;<span className="code-orange">number</span>&gt;(<span className="code-orange">0</span>);{"\n\n"}  <span className="code-purple">return</span> ({"\n"}    &lt;button onClick={"{"}() =&gt;{"\n"}      <span className="code-yellow">setCount</span>((previous) =&gt; previous + <span className="code-orange">1</span>){"\n"}    {"}"}&gt;{"{"}count{"}"}&lt;/button&gt;{"\n"}  );{"\n"}{"}"}</CodeBlock>
 
                     <div className="tip-callout"><span className="tip-icon">✳</span><p><strong>Yaad rakhne ka shortcut</strong><br />State ko direct change mat karo. Hamesha setter <code>setCount</code> use karo — tabhi React ko pata chalega ki UI update karni hai.</p></div>
                   </div>
@@ -767,7 +773,7 @@ function App() {
                 <div className="lesson-meta"><span className="lesson-number">{lesson?.eyebrow}</span><span className="level-pill">BEGINNER</span></div>
                 <h2>{lesson?.title}</h2><p className="overview-intro">{lesson?.intro}</p>
                 <div className="overview-code-head"><span>PEHLA EXAMPLE</span><span>{activeTrack === "python" ? "PY" : activeTrack === "next" ? "TSX" : activeTrack === "sql" ? "SQL" : activeTrack === "backend" ? "FLOW" : activeTrack === "journey" ? "PATH" : "JS"}</span></div>
-                <pre className="code-block overview-code"><code>{lesson?.code}</code></pre>
+                <CodeBlock className="code-block overview-code">{lesson?.code}</CodeBlock>
                 <div className="overview-bottom"><strong>Is module mein tum seekhoge</strong>{lesson?.points.map((point) => <div className="overview-point" key={point}><span>✓</span>{point}</div>)}</div>
                 <button className="complete-button" onClick={() => selectTrack("react")} type="button">React ka lesson kholo <span>→</span></button>
               </div>
