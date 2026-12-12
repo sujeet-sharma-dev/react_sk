@@ -273,7 +273,7 @@ export function AdvancedEnglishTutor({ lesson, stage }: AdvancedEnglishTutorProp
 
   function speakText(text: string) {
     if (!window.speechSynthesis) {
-      setVoiceMessage("Is browser mein speech playback available nahi hai. Text padh lein ya Chrome/Edge try karein.");
+      // Speech not supported in this browser — silently skip, app continues with text
       return;
     }
     

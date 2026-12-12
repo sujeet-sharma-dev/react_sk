@@ -407,9 +407,7 @@ function AiTutor({ lesson, stage }: AiTutorProps) {
 
   function speakText(text: string) {
     if (!window.speechSynthesis) {
-      setVoiceMessage(
-        "Is browser mein speech playback available nahi hai. Text mein jawab padh lein ya Chrome/Edge browser try karein."
-      );
+      // Speech not supported in this browser — silently skip, app continues with text
       return;
     }
     
